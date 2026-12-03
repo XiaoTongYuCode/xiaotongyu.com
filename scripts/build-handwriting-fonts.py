@@ -17,7 +17,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "public/font"
-STYLESHEET = ROOT / "app/_components/site/handwriting-fonts.css"
+STYLESHEET = FONT_DIR / "handwriting.css"
 
 
 def read_copy():
@@ -79,6 +79,9 @@ def main():
     parser.add_argument("yozai", type=Path)
     args = parser.parse_args()
     text = read_copy()
+    # The standalone PawShift page shares both handwriting subsets.
+    text["en"] += "PawShift"
+    text["zh"] += "把猫咪带到桌面"
     entries = [
         (args.caveat, text["en"], "Caveat", "caveat-site", False),
         (args.yozai, text["zh"], "XTY Handwriting SC", "xty-handwriting-sc", True),

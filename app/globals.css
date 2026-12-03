@@ -1,4 +1,4 @@
-@import "./_components/site/handwriting-fonts.css";
+@import "../public/font/handwriting.css";
 
 @font-face {
   font-family: "Exposure";

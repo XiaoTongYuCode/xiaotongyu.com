@@ -1,7 +1,3 @@
-@font-face {
-  font-family: Display;
-  src: url(/font/exposure_var.woff2);
-}
 * {
   box-sizing: border-box;
 }
@@ -218,12 +214,9 @@ canvas {
   top: 21%;
 }
 .intro h1 {
-  font:
-    clamp(90px, 10.4vw, 185px)/1.05 Display,
-    Georgia,
-    serif;
-  letter-spacing: -0.065em;
-  margin: 10px 0 16px -0.035em;
+  font: 400 120px/1.05 Caveat, cursive;
+  letter-spacing: -0.035em;
+  margin: 0 0 16px -0.055em;
 }
 .intro h2 {
   font-family: "Songti SC", serif;
@@ -353,7 +346,7 @@ dialog p {
     text-align: center;
   }
   .intro h1 {
-    font-size: clamp(68px, 17vw, 108px);
+    font-size: clamp(76px, 22vw, 120px);
     margin: 7px 0 10px;
   }
   .intro .get {
@@ -385,7 +378,7 @@ dialog p {
     top: 16%;
   }
   .intro h1 {
-    font-size: min(10.4vw, 16vh);
+    font-size: min(13vw, 19vh);
   }
 }
 @media (min-width: 801px) and (min-aspect-ratio: 2/1) {
@@ -401,7 +394,7 @@ dialog p {
     top: 10%;
   }
   .coast .intro h1 {
-    font-size: min(17vw, 72px);
+    font-size: min(22vw, 82px);
   }
   .coast .get {
     margin-top: 12px;
@@ -513,8 +506,7 @@ dialog .resources {
 .notes h2 {
   margin: 8px 0 12px;
   font:
-    500 clamp(26px, 3vw, 36px)/1.45 "Songti SC",
-    serif;
+    400 clamp(32px, 3.8vw, 44px)/1.35 "XTY Handwriting SC", cursive;
 }
 .notes p {
   color: #344f62;
@@ -528,9 +520,35 @@ dialog .resources {
   border-top: 1px solid #143c6026;
 }
 .notes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  list-style: none;
   cursor: pointer;
   padding: 16px 0;
   font-size: 16px;
+}
+.notes summary::-webkit-details-marker {
+  display: none;
+}
+.notes summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 4px 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.notes details[open] summary::after {
+  transform: translateY(4px) rotate(225deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notes summary::after {
+    transition: transform 180ms ease-out;
+  }
 }
 .notes details p {
   padding-bottom: 20px;
@@ -547,7 +565,12 @@ dialog .resources {
   text-decoration-color: #143c6066;
 }
 .notes nav a {
+  font-size: 12px;
+  text-decoration: none;
   padding: 10px 0;
+}
+.notes nav a:hover {
+  color: #246798;
 }
 .notes a:hover {
   text-decoration-color: currentColor;
