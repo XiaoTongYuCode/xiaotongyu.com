@@ -5,6 +5,14 @@ import type { HomeCopy, WorkItemCopy } from "../_i18n/types";
 import { SiteFooter, SiteNav, useSiteCopy } from "../_components/site/SiteChrome";
 import { WorkPageStyles } from "./WorkPageStyles";
 
+function ProjectIcon({ src }: { src: string }) {
+  return (
+    <span className="work-icon" aria-hidden="true">
+      <img src={src} width={64} height={64} alt="" />
+    </span>
+  );
+}
+
 function ProjectChevron() {
   return (
     <span className="t-learn-chevron" aria-hidden="true">
@@ -58,12 +66,12 @@ export default function WorkPageClient() {
           <h1 className="work-page-heading" id="work-page-heading">{copy.work.heading}</h1>
 
           <ol className="work-page-list">
-            {copy.work.items.map((item, index) => (
+            {copy.work.items.map((item) => (
               <li key={item.url}>
                 {item.media ? (
                   <article className="work-featured" aria-labelledby="mewa-title">
                     <div className="work-featured-copy">
-                      <h2 id="mewa-title">{item.title}</h2>
+                      <h2 id="mewa-title"><ProjectIcon src={item.icon} />{item.title}</h2>
                       <p className="work-featured-description">{item.description}</p>
                       <a className="work-visit t-learn" href={item.url} target="_blank" rel="noreferrer" aria-label={`${copy.work.itemAria}: ${item.title}`}>
                         {copy.work.visit}<ProjectChevron />
@@ -72,8 +80,8 @@ export default function WorkPageClient() {
                     <ProjectMedia media={item.media} copy={copy.work} />
                   </article>
                 ) : (
-                  <a className="work-row t-learn" href={item.url} target="_blank" rel="noreferrer" aria-label={`${copy.work.itemAria}: ${item.title}`}>
-                    <span className="work-item-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <a className="work-row t-learn" href={item.url} target={item.url.startsWith("/") ? undefined : "_blank"} rel="noreferrer" aria-label={`${copy.work.itemAria}: ${item.title}`}>
+                    <ProjectIcon src={item.icon} />
                     <div className="work-item-copy">
                       <h2 className="work-item-title">{item.title}</h2>
                       <p className="work-item-description">{item.description}</p>

@@ -3,11 +3,22 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.1.183"],
   devIndicators: false,
+  async rewrites() {
+    return [{ source: "/pawshift", destination: "/pawshift/index.html" }];
+  },
   async redirects() {
     return [{ source: "/version/2", destination: "/", permanent: true }];
   },
   async headers() {
     return [
+      {
+        source: "/pawshift",
+        headers: [{ key: "Link", value: '</pawshift/install.md>; rel="help"; type="text/markdown", </pawshift/release.json>; rel="describedby"; type="application/json"' }],
+      },
+      {
+        source: "/pawshift/install.md",
+        headers: [{ key: "Content-Type", value: "text/markdown; charset=utf-8" }],
+      },
       {
         source: "/dotmorph-assets/codecs/:path*.depth",
         headers: [

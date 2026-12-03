@@ -1,0 +1,47 @@
+{
+  "name": "PawShift",
+  "version": "1.0.34",
+  "installationGuide": "/pawshift/install.md",
+  "checksums": "/pawshift/downloads/SHA256SUMS.txt",
+  "packages": [
+    {
+      "os": "macOS",
+      "arch": "arm64",
+      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-macOS-arm64.dmg",
+      "bytes": 91579295,
+      "sha256": "6fa7b53c153f87bb642741f94b90951ad0ff75e7187ee6386d332e2bf8a33e05",
+      "minimumOSVersion": "13",
+      "bundleId": "studio.pawshift.companion",
+      "teamId": "2HLNAHGU24",
+      "notarized": true,
+      "defaultInstallPath": "/Applications/PawShift.app",
+      "optionalPermission": "Input Monitoring for keyboard and mouse sync, granted by the user"
+    },
+    {
+      "os": "macOS",
+      "arch": "x64",
+      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-macOS-x64.dmg",
+      "bytes": 103615388,
+      "sha256": "5fb72bce74bf4ffb5ccae15420a781ee4b1b02d8921aa0134bec8f2eea09a203",
+      "minimumOSVersion": "13",
+      "bundleId": "studio.pawshift.companion",
+      "teamId": "2HLNAHGU24",
+      "notarized": true,
+      "defaultInstallPath": "/Applications/PawShift.app",
+      "optionalPermission": "Input Monitoring for keyboard and mouse sync, granted by the user"
+    },
+    {
+      "os": "Windows",
+      "arch": "x64",
+      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-Windows-x64-setup.exe",
+      "bytes": 144259803,
+      "sha256": "9369b7c9373b589305fbcad8f49bbc12fb8f85f090d6243aca4badd582cf92d1",
+      "supportedOSVersions": [
+        "10",
+        "11"
+      ],
+      "authenticodeSigned": false,
+      "defaultInstallPath": "%LOCALAPPDATA%\\Programs\\PawShift\\PawShift.exe"
+    }
+  ]
+}

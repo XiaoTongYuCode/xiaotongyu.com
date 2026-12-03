@@ -30,13 +30,27 @@ for (const [index, path] of paths.entries()) {
   assert.ok(schemas.some((schema) => schema["@graph"]?.some((node) => node["@type"] === "Person" && node.name === "XiaoTongYu")));
   assert.ok(schemas.some((schema) => schema["@graph"]?.some((node) => node["@type"] === "WebSite" && node.name === "XiaoTongYu")));
   if (path.endsWith("/about")) assert.ok(schemas.some((schema) => schema["@type"] === "ProfilePage" && schema.inLanguage === (chinese ? "zh-CN" : "en-US")));
+  if (path.endsWith("/work")) {
+    const list = html.match(/<ol class="work-page-list">([\s\S]*?)<\/ol>/)?.[1] ?? "";
+    const names = [...list.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+    assert.deepEqual(names, ["Mewa", "PawShift", "CornAgent", "Myrisle", "Petspace"]);
+    assert.equal((list.match(/class="work-icon"/g) ?? []).length, 5);
+    assert.doesNotMatch(list, /work-item-number/);
+    assert.match(list, /href="\/pawshift"/);
+  }
   results.push({ path, status: response.status, language: chinese ? "zh-CN" : "en", h1, canonical: canonical[0] });
 }
 
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-assert.deepEqual(new Set(urls), new Set(paths.map((path) => `${canonicalOrigin}${path}`)));
-assert.equal(urls.length, 6);
+assert.deepEqual(new Set(urls), new Set([...paths, "/pawshift"].map((path) => `${canonicalOrigin}${path}`)));
+assert.equal(urls.length, 7);
+const pawshift = await fetch(`${base}/pawshift`);
+assert.equal(pawshift.status, 200);
+const product = await pawshift.text();
+assert.ok(product.includes(`${canonicalOrigin}/pawshift`));
+assert.match(product, /<h1>PawShift<\/h1>/);
+assert.ok(product.includes("<coast-view"));
 assert.equal((sitemap.match(/hreflang="zh-CN"/g) ?? []).length, 6);
 const robots = await (await fetch(`${base}/robots.txt`)).text();
 assert.match(robots, /Allow: \//);

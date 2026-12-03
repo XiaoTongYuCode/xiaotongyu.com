@@ -1,0 +1,275 @@
+const cats = ["cinder", "miso", "maple", "atlas"].map((id) => ({
+  id,
+  ...PawArt.cats[id],
+}));
+const icon = (d) =>
+  `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const dialog = document.querySelector("#installers");
+const title = dialog.querySelector("h2");
+const packages = dialog.querySelector(".packages");
+const builds = Object.fromEntries(
+  [...packages.querySelectorAll("[data-build]")].map((link) => [
+    link.dataset.build,
+    link,
+  ]),
+);
+const panel = document.createElement("div");
+dialog.append(panel);
+
+function directLink(button, build) {
+  const link = document.createElement("a");
+  link.className = button.className;
+  link.href = build.href;
+  link.download = "";
+  link.title =
+    "下载 PawShift · " + build.querySelector("div").firstChild.textContent;
+  link.setAttribute("aria-label", link.title);
+  link.append(...button.childNodes);
+  button.replaceWith(link);
+}
+
+async function matchDesktop() {
+  const hints = navigator.userAgentData;
+  const platform = hints?.platform || navigator.platform || "";
+  const ua = navigator.userAgent;
+  if (
+    hints?.mobile ||
+    /Android|iPhone|iPad|iPod/i.test(ua) ||
+    (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)
+  )
+    return;
+  const mac = /^Mac/i.test(platform);
+  const windows = /^Win/i.test(platform);
+  if (!mac && !windows) return;
+  const primary = document.querySelector(".primary");
+  const macButton = document.querySelector("[data-mac]");
+  if (mac) {
+    primary.dataset.mac = "";
+    primary.removeAttribute("data-download");
+    primary.setAttribute("aria-label", "下载 PawShift，选择 Mac 芯片");
+  }
+  // Both Mac architectures can report MacIntel. Use explicit architecture hints.
+  let cpu = {};
+  try {
+    cpu =
+      (await hints?.getHighEntropyValues?.([
+        "architecture",
+        "bitness",
+        "wow64",
+      ])) || {};
+  } catch {
+    /* Keep the manual chooser when hints are unavailable. */
+  }
+  if (mac) {
+    const build =
+      cpu.architecture === "arm"
+        ? builds.arm
+        : cpu.architecture === "x86" && cpu.bitness !== "32"
+          ? builds.intel
+          : null;
+    if (build) {
+      directLink(primary, build);
+      directLink(macButton, build);
+    }
+  } else if (
+    cpu.wow64 ||
+    (cpu.architecture === "x86" && cpu.bitness === "64") ||
+    (!cpu.architecture && !/ARM/i.test(ua) && /Win64|WOW64|x64/i.test(ua))
+  ) {
+    directLink(primary, builds.windows);
+  }
+}
+matchDesktop();
+
+function show(mode) {
+  packages.hidden = mode !== "all" && mode !== "mac";
+  panel.replaceChildren();
+  if (mode === "info") {
+    title.textContent = "和小猫一起工作";
+    panel.innerHTML = `<h3>安装与连接</h3><p>Mac 上打开 DMG，把 PawShift 拖进「应用程序」。按首次启动提示开启「输入监控」，重新打开应用即可同步键鼠。Windows 上运行安装程序，按提示完成安装。</p><h3>让它坐在喜欢的位置</h3><p>拖动猫咪调整位置，双击打开工作台。你可以换猫、调整大小和敲击声，也可以用照片制作自己的猫。</p><h3>在这里试一试</h3><p>在网页上敲字，或轻触猫头。网页演示只响应当前页面内的操作。用左右按钮给猫咪换班，右下角可以暂停海景。</p><button data-download>选择下载版本 →</button>`;
+  } else {
+    title.textContent = mode === "mac" ? "选择 Mac 芯片" : "选择你的电脑";
+    if (mode === "mac") builds.windows.remove();
+    else builds.intel.after(builds.windows);
+  }
+  if (!dialog.open) dialog.showModal();
+  else dialog.querySelector(".close").focus();
+}
+function setupAgentSlip() {
+  const trigger = document.querySelector("[data-agent]");
+  const slip = document.querySelector("#agent-slip");
+  if (!slip.showPopover) return;
+  const button = slip.querySelector("button");
+  const request = slip.querySelector(".install-request");
+  const status = slip.querySelector('[role="status"]');
+  const copyLabel = icon("M8 8h12v13H8z M15 5V3H3v13h2") + "复制";
+  const guide = document.createElement("span");
+  const url = new URL(trigger.href);
+  guide.append(url.origin, document.createElement("wbr"), url.pathname);
+  request.replaceChildren(
+    "请按安装指南（",
+    guide,
+    "）下载、校验并安装适合这台电脑的 PawShift。若已安装较新版本，请保留。",
+  );
+  slip.querySelector(".local-hint").hidden = ![
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+  ].includes(location.hostname);
+  trigger.setAttribute("aria-controls", slip.id);
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.setAttribute("aria-expanded", "false");
+
+  function place() {
+    if (!slip.matches(":popover-open")) return;
+    const r = trigger.getBoundingClientRect();
+    const left = r.left + (r.width - slip.offsetWidth) / 2;
+    slip.style.left =
+      Math.max(14, Math.min(innerWidth - slip.offsetWidth - 14, left)) + "px";
+    const above = r.top - slip.offsetHeight - 4;
+    slip.style.top =
+      (r.bottom + 4 + slip.offsetHeight > innerHeight && above >= 8
+        ? above
+        : r.bottom + 4) + "px";
+  }
+  trigger.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    if (slip.matches(":popover-open")) return slip.hidePopover();
+    status.textContent = "";
+    button.innerHTML = copyLabel;
+    button.setAttribute("aria-label", "复制安装指令");
+    slip.showPopover({ source: trigger });
+    place();
+    button.focus({ preventScroll: true });
+  });
+  slip.addEventListener("toggle", () => {
+    trigger.setAttribute(
+      "aria-expanded",
+      String(slip.matches(":popover-open")),
+    );
+  });
+  function dismissOutside(event) {
+    if (
+      slip.matches(":popover-open") &&
+      !trigger.contains(event.target) &&
+      !slip.contains(event.target)
+    )
+      slip.hidePopover();
+  }
+  document.addEventListener("pointerdown", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && slip.matches(":popover-open")) {
+      event.preventDefault();
+      slip.hidePopover();
+      trigger.focus({ preventScroll: true });
+    }
+  });
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(request.textContent);
+      button.innerHTML = icon("m4 12 5 5L20 6") + "已复制";
+      button.setAttribute("aria-label", "已复制");
+      status.textContent = "粘贴到 Agent 对话中即可。";
+    } catch {
+      request.focus({ preventScroll: true });
+      const range = document.createRange();
+      range.selectNodeContents(request);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "请手动复制选中的内容，粘贴给 Agent。";
+    }
+  });
+  new ResizeObserver(place).observe(slip);
+  window.addEventListener("resize", place);
+  window.addEventListener("scroll", place, { passive: true });
+}
+setupAgentSlip();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const pet = new PawScene(document.querySelector("[data-cat]"), {
+  cat: cats[0].id,
+  platform: "darwin",
+  lang: "zh",
+  reducedMotion: reduced.matches,
+});
+let demo = [];
+function cancelDemo() {
+  demo.forEach(clearTimeout);
+  demo = [];
+}
+function key(code) {
+  pet.input({ type: "key", code, held: true });
+  setTimeout(() => pet.input({ type: "keyUp", code }), 95);
+}
+if (!reduced.matches)
+  demo = [..."PAWSHIFT"].map((c, i) =>
+    setTimeout(() => key("Key" + c), 420 + i * 185),
+  );
+reduced.addEventListener("change", () => {
+  cancelDemo();
+  pet.conf.reducedMotion = reduced.matches;
+  pet.wake();
+});
+document.addEventListener("click", (e) => {
+  if (e.target === dialog) {
+    const r = dialog.getBoundingClientRect();
+    if (
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom
+    )
+      dialog.close();
+  }
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (b.matches(".close")) dialog.close();
+  if ("mac" in d) show("mac");
+  if ("download" in d || "info" in d) show("download" in d ? "all" : "info");
+  if ("step" in d) {
+    cancelDemo();
+    const p = pet,
+      i = (+p.canvas.dataset.cat + Number(d.step) + 4) % 4,
+      c = cats[i];
+    p.canvas.dataset.cat = i;
+    p.canvas.setAttribute("aria-label", c.zh + "，可摸头或敲键互动");
+    p.conf.reducedMotion = reduced.matches;
+    if (p.shift) {
+      p.shift = null;
+      p.queued = null;
+    }
+
+    p.change(c.id);
+    document.querySelector("output").textContent = c.zh + " · " + c.en;
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (dialog.open || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.target === pet.canvas && ["Enter", "Space"].includes(e.code)) {
+    e.preventDefault();
+    cancelDemo();
+    pet.input({ type: "petHead" }, performance.now(), true);
+    return;
+  }
+  if (e.target.closest("button,a") && e.code === "Space") return;
+  if (/^Key[A-Z]$/.test(e.code) || e.code === "Space") {
+    cancelDemo();
+    key(e.code);
+  }
+});
+document.addEventListener("pointermove", (e) => {
+  if (!dialog.open && !pet.action)
+    pet.input({
+      type: "gaze",
+      x: (2 * e.clientX) / innerWidth - 1,
+      y: (2 * e.clientY) / innerHeight - 1,
+    });
+});
+document.addEventListener("visibilitychange", () =>
+  pet.setVisible(!document.hidden),
+);
+document.addEventListener("touchstart", () => {}, { passive: true });

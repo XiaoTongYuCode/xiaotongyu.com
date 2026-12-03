@@ -62,6 +62,7 @@ export const enUS: LocaleMessages = {
       items: [
         {
           title: "Mewa",
+          icon: "/work/icons/mewa.svg",
           description:
             "A companion that remembers what matters, brings fresh ideas, and follows through on your goals. Share everyday moments with friends, with AI in the conversation.",
           kind: "Proactive AI · Friends · Shared conversations",
@@ -72,7 +73,15 @@ export const enUS: LocaleMessages = {
           },
         },
         {
+          title: "PawShift",
+          icon: "/pawshift/art/icon.png",
+          description: "Four desktop cats take turns at the keyboard. They type along with you and follow your cursor.",
+          kind: "Desktop companion · macOS · Windows",
+          url: "/pawshift",
+        },
+        {
           title: "CornAgent",
+          icon: "/work/icons/cornagent.svg",
           description:
             "An AI assistant for conversations, web search, and tasks powered by tools.",
           kind: "AI agent · Web search · Tool use",
@@ -80,6 +89,7 @@ export const enUS: LocaleMessages = {
         },
         {
           title: "Myrisle",
+          icon: "/work/icons/myrisle.webp",
           description:
             "A private, local-first AI diary designed to keep reflection personal.",
           kind: "iOS · Local AI · Privacy-first",
@@ -87,6 +97,7 @@ export const enUS: LocaleMessages = {
         },
         {
           title: "Petspace",
+          icon: "/work/icons/petspace.svg",
           description:
             "A friendly web community for sharing the small moments of life with pets.",
           kind: "Web product · Pet community · Daily sharing",

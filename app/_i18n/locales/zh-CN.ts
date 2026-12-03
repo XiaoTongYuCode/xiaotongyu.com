@@ -61,6 +61,7 @@ export const zhCN: LocaleMessages = {
       items: [
         {
           title: "Mewa",
+          icon: "/work/icons/mewa.svg",
           description:
             "记得你在意的事，主动带来新点子，持续跟进你的目标。也让朋友和 AI 加入同一场对话，从今天的小事，聊到下一个好主意。",
           kind: "主动智能 · 朋友社区 · 一起聊天",
@@ -71,7 +72,15 @@ export const zhCN: LocaleMessages = {
           },
         },
         {
+          title: "PawShift",
+          icon: "/pawshift/art/icon.png",
+          description: "四只小猫轮流陪你上班。你敲键盘，它跟着伸爪，你移动鼠标，它也跟着看。",
+          kind: "桌面伙伴 · macOS · Windows",
+          url: "/pawshift",
+        },
+        {
           title: "CornAgent",
+          icon: "/work/icons/cornagent.svg",
           description:
             "一个支持对话、联网搜索与工具调用的 AI 助手，让想法逐步变成结果。",
           kind: "AI 智能体 · 联网搜索 · 工具调用",
@@ -79,6 +88,7 @@ export const zhCN: LocaleMessages = {
         },
         {
           title: "Myrisle",
+          icon: "/work/icons/myrisle.webp",
           description:
             "一款私密、本地优先的 AI 日记，让每一次记录与反思都留在自己手中。",
           kind: "iOS · 本地 AI · 隐私优先",
@@ -86,6 +96,7 @@ export const zhCN: LocaleMessages = {
         },
         {
           title: "Petspace",
+          icon: "/work/icons/petspace.svg",
           description:
             "一个围绕宠物日常与细小快乐展开的友好网页社区。",
           kind: "网页产品 · 宠物社区 · 日常分享",

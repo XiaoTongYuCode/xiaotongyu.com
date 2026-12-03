@@ -27,11 +27,11 @@ const PAGE_COPY = {
   "/work": {
     "en-US": {
       title: `Work — ${PERSON_NAME}`,
-      description: `Selected projects by ${PERSON_NAME}: Mewa, CornAgent, Myrisle, and Petspace. Experiments in AI, human connection, and everyday life.`,
+      description: `Selected projects by ${PERSON_NAME}: Mewa, PawShift, CornAgent, Myrisle, and Petspace. Experiments in AI, human connection, and everyday life.`,
     },
     "zh-CN": {
       title: `作品 — ${PERSON_NAME}`,
-      description: `${PERSON_NAME} 的产品与实验：Mewa AI 伙伴、CornAgent 搜索与工具助手、Myrisle 本地 AI 日记，以及 Petspace 宠物社区。`,
+      description: `${PERSON_NAME} 的产品与实验：Mewa AI 伙伴、PawShift 桌面猫咪、CornAgent 搜索与工具助手、Myrisle 本地 AI 日记，以及 Petspace 宠物社区。`,
     },
   },
 } as const;

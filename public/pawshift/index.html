@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="help"
+      type="text/markdown"
+      href="/pawshift/install.md"
+      title="PawShift installation guide for users and agents"
+    />
+    <link
+      rel="describedby"
+      type="application/json"
+      href="/pawshift/release.json"
+      title="PawShift release manifest"
+    />
+    <noscript
+      ><style>
+        dialog#installers {
+          display: block;
+          position: static;
+          margin: 32px auto;
+        }
+        dialog .close,
+        main button {
+          display: none !important;
+        }
+      </style></noscript
+    >
+    <title>PawShift 桌面猫咪下载 · macOS 与 Windows 桌面宠物</title>
+    <meta
+      name="description"
+      content="PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线试摸四只猫咪，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。"
+    />
+    <meta name="author" content="XiaoTongYu" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="XiaoTongYu" />
+    <meta property="og:url" content="https://www.xiaotongyu.com/pawshift" />
+    <meta
+      property="og:title"
+      content="PawShift 桌面猫咪下载 · macOS 与 Windows 桌面宠物"
+    />
+    <meta
+      property="og:description"
+      content="PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线试摸四只猫咪，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。"
+    />
+    <meta
+      property="og:image"
+      content="https://www.xiaotongyu.com/pawshift/share.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="海岸小镇前，PawShift 黑猫坐在键盘旁"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://www.xiaotongyu.com/pawshift#app",
+  "name": "PawShift",
+  "url": "https://www.xiaotongyu.com/pawshift",
+  "mainEntityOfPage": "https://www.xiaotongyu.com/pawshift",
+  "description": "PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线试摸四只猫咪，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。",
+  "image": "https://www.xiaotongyu.com/pawshift/share.jpg",
+  "softwareVersion": "1.0.34",
+  "author": {
+    "@type": "Person",
+    "@id": "https://www.xiaotongyu.com/#person",
+    "name": "XiaoTongYu",
+    "alternateName": "肖彤宇",
+    "url": "https://www.xiaotongyu.com/zh/about"
+  },
+  "license": "https://github.com/XiaoTongYuCode/PawShift/blob/main/LICENSE",
+  "sameAs": "https://github.com/XiaoTongYuCode/PawShift",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": [
+    "macOS 13 or later (Apple silicon, Intel)",
+    "Windows 10 or 11 (x64)"
+  ],
+  "featureList": [
+    "键鼠动作同步",
+    "四只桌面猫咪",
+    "照片自定义皮肤"
+  ],
+  "softwareHelp": {
+    "@type": "CreativeWork",
+    "url": "https://www.xiaotongyu.com/pawshift/install.md"
+  },
+  "downloadUrl": [
+    "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-macOS-arm64.dmg",
+    "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-macOS-x64.dmg",
+    "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-Windows-x64-setup.exe"
+  ]
+}
+    </script>
+    <link rel="canonical" href="https://www.xiaotongyu.com/pawshift" />
+    <link rel="icon" href="/pawshift/art/icon.png" />
+    <link rel="stylesheet" href="/pawshift/site.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+        </symbol>
+      </defs>
+    </svg>
+    <main class="coast">
+      <coast-view class="view" aria-hidden="true"></coast-view>
+      <header>
+        <strong><img src="/pawshift/art/icon.png" alt="" />PawShift</strong
+        ><button data-info>使用指南</button
+        ><button data-download>
+          下载 <svg aria-hidden="true"><use href="#download" /></svg>
+        </button>
+      </header>
+      <section class="intro">
+        <small>DESKTOP COMPANION</small>
+        <h1>PawShift</h1>
+        <h2>桌边有只猫，陪你敲键盘。</h2>
+        <div class="get">
+          <button class="primary" data-download aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#download" /></svg>下载 PawShift
+          </button>
+          <span class="platforms">
+            <button
+              data-mac
+              aria-haspopup="dialog"
+              aria-label="选择 macOS 版本"
+            >
+              macOS
+            </button>
+            <span aria-hidden="true">·</span>
+            <a
+              download
+              href="https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-Windows-x64-setup.exe"
+              aria-label="下载 Windows x64 版本"
+              >Windows</a
+            >
+            <span aria-hidden="true">·</span>
+            <a data-agent href="/pawshift/install.md">Agent 安装</a>
+          </span>
+        </div>
+        <div
+          id="agent-slip"
+          popover="manual"
+          role="dialog"
+          aria-labelledby="agent-title"
+        >
+          <div class="slip-head">
+            <strong id="agent-title">发给 Agent</strong>
+            <button type="button" aria-label="复制安装指令">复制</button>
+          </div>
+          <p class="install-request" tabindex="-1"></p>
+          <p class="local-hint" hidden>本地预览 · 请发给本机的 Agent</p>
+          <p role="status"></p>
+        </div>
+        <noscript><a href="#installers">查看所有安装包与校验文件</a></noscript>
+      </section>
+      <div class="ledge"></div>
+      <div class="resident">
+        <canvas
+          tabindex="0"
+          role="button"
+          data-cat="0"
+          aria-label="黑墨团，可摸头或敲键互动"
+        ></canvas>
+      </div>
+      <footer>
+        <div class="switch">
+          <button data-step="-1" aria-label="上一只">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" />
+            </svg></button
+          ><output>黑墨团 · Cinder</output
+          ><button data-step="1" aria-label="下一只">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+        <div class="ambience">
+          <span>敲几个字，或摸摸猫头</span
+          ><button class="still" aria-label="暂停风景动画"></button>
+        </div>
+      </footer>
+    </main>
+    <section class="notes" aria-labelledby="about-pawshift">
+      <div>
+        <small>ABOUT PAWSHIFT</small>
+        <h2 id="about-pawshift">把猫咪带到桌面</h2>
+        <p>
+          PawShift 是
+          <a href="/zh/about">肖彤宇（XiaoTongYu）</a
+          >制作的桌面宠物。你敲键盘，猫咪就跟着拍爪。移动鼠标，它也会跟着看。四只猫可以轮流上班，也可以用照片制作自己的猫咪皮肤。
+        </p>
+        <details>
+          <summary>网页试玩和安装后有什么区别？</summary>
+          <p>
+            网页里的猫只响应当前页面的操作。安装后，猫咪可以留在桌面上陪你工作。拖动它调整位置，双击打开工作台，就能换猫、调整大小和敲击声。
+          </p>
+        </details>
+        <details>
+          <summary>我的电脑该下载哪个版本？</summary>
+          <p>
+            Mac 需要 macOS 13 或更高版本。在苹果菜单打开「关于本机」，看到 M
+            系列芯片就选 Apple 芯片版，看到 Intel 就选 Intel 版。Windows 10 和
+            11 请选 x64 安装包。
+          </p>
+        </details>
+        <details>
+          <summary>Mac 为什么需要输入监控权限？</summary>
+          <p>
+            猫咪需要感知其他应用里的键鼠动作才能同步拍爪。你可以先在工作台试演，想连接时再到「系统设置
+            → 隐私与安全性 → 输入监控」授权，按提示重新打开 PawShift。
+          </p>
+        </details>
+        <details>
+          <summary>可以请 AI 助手帮我安装吗？</summary>
+          <p>
+            可以。把本页链接发给能操作目标电脑的助手，请它按<a
+              href="/pawshift/install.md"
+              >安装指南</a
+            >选择版本，并用<a href="/pawshift/release.json">发布清单</a
+            >核对文件大小和 SHA-256。系统权限由你确认。Windows
+            安装包目前未签名，请先确认来源。
+          </p>
+        </details>
+        <nav aria-label="相关链接">
+          <a href="/pawshift/install.md">安装指南</a
+          ><a href="https://github.com/XiaoTongYuCode/PawShift">GitHub 源码</a
+          ><a
+            rel="license"
+            href="https://github.com/XiaoTongYuCode/PawShift/blob/main/LICENSE"
+            >MIT 许可</a
+          ><a href="/zh/work">更多作品 →</a>
+        </nav>
+      </div>
+    </section>
+    <dialog id="installers" aria-labelledby="title">
+      <button class="close" aria-label="关闭" autofocus>×</button>
+      <small>PAWSHIFT · 1.0.34</small>
+      <h2 id="title">选择你的电脑</h2>
+      <div class="packages">
+        <a
+          class="build"
+          data-build="arm"
+          download
+          href="https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-macOS-arm64.dmg"
+          ><div>Mac · Apple 芯片<span>M 系列 · DMG · 92 MB</span></div>
+          <span aria-hidden="true">↓</span></a
+        >
+        <a
+          class="build"
+          data-build="intel"
+          download
+          href="https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-macOS-x64.dmg"
+          ><div>Mac · Intel<span>Intel 处理器 · DMG · 104 MB</span></div>
+          <span aria-hidden="true">↓</span></a
+        >
+        <a
+          class="build"
+          data-build="windows"
+          download
+          href="https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.34/PawShift-1.0.34-Windows-x64-setup.exe"
+          ><div>Windows<span>Windows 10 / 11 · x64 · 144 MB</span></div>
+          <span aria-hidden="true">↓</span></a
+        >
+
+        <p>
+          支持 macOS 13
+          及以上版本。可在苹果菜单的「关于本机」查看芯片型号。Windows
+          安装包未签名，请确认来源并核对校验值。
+        </p>
+        <a download href="/pawshift/downloads/SHA256SUMS.txt"
+          >下载 SHA-256 校验文件 ↓</a
+        >
+        <p class="resources">
+          <a href="/pawshift/install.md">安装指南 / Agent instructions</a> ·
+          <a href="/pawshift/release.json">JSON 清单</a>
+        </p>
+      </div>
+    </dialog>
+    <script src="/pawshift/engine/skins.js"></script>
+    <script src="/pawshift/engine/illustration.js"></script>
+    <script src="/pawshift/engine/rig.js"></script>
+    <script src="/pawshift/engine/keyboard.js"></script>
+    <script src="/pawshift/engine/scene.js"></script>
+    <script src="/pawshift/site.js"></script>
+    <script src="/pawshift/coast.js"></script>
+  </body>
+</html>

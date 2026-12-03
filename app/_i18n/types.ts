@@ -1,6 +1,7 @@
 export type Locale = "zh-CN" | "en-US";
 
 export type WorkItemCopy = {
+  icon: string;
   title: string;
   description: string;
   kind: string;
