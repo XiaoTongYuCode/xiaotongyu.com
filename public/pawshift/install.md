@@ -1,4 +1,4 @@
-# PawShift 1.0.36 · 安装指南 / Agent installation guide
+# PawShift 1.0.37 · 安装指南 / Agent installation guide
 
 适用于用户明确请求在目标电脑下载或安装 PawShift 的场景。只需查询版本或下载时，完成对应步骤即可。请在目标电脑上确认系统、芯片和已有版本。远程浏览器或运行 Agent 的云端环境可能使用不同系统。
 
@@ -10,9 +10,9 @@
 
 | 目标电脑 | 安装包 | SHA-256 |
 | --- | --- | --- |
-| macOS 13+，Apple 芯片 | [arm64 DMG](https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.36/PawShift-1.0.36-macOS-arm64.dmg) | `a0f697afad2332b68d7e68f0ced7a50197862b67a892fe7a08ec77e93feaff62` |
-| macOS 13+，Intel | [x64 DMG](https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.36/PawShift-1.0.36-macOS-x64.dmg) | `ec7b309ab22c8feda00c9bd0105bf314025592a224fb79b860e62bc8152c1e56` |
-| Windows 10 / 11，x64 | [安装程序](https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.36/PawShift-1.0.36-Windows-x64-setup.exe) | `d8a49b5f22c3112dbf6ca960a124f209843267e39692a111c46e9f49454b8ee7` |
+| macOS 13+，Apple 芯片 | [arm64 DMG](https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.37/PawShift-1.0.37-macOS-arm64.dmg) | `7c1bbf434f7d5c85dbad02832a1d1a5100f71c5d11bf541cff0c1a34524961c1` |
+| macOS 13+，Intel | [x64 DMG](https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.37/PawShift-1.0.37-macOS-x64.dmg) | `96d21d396bc593e7776cb87c9baad1d756e03b8eae8201ccb0f4ca07449c0619` |
+| Windows 10 / 11，x64 | [安装程序](https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.37/PawShift-1.0.37-Windows-x64-setup.exe) | `7ddf17d96478c74c75acdd36a82854022e44e3a250a6f4eacc562d44aa44a928` |
 
 - Mac 用 `sw_vers -productVersion` 确认系统版本。`sysctl -n hw.optional.arm64` 返回 1 时选择 Apple 芯片版，即使当前进程使用 Rosetta。其余情况结合「关于本机」确认 Intel。浏览器里的 MacIntel 可能对应两种芯片。
 - Windows 在「设置 → 系统 → 系统信息」确认 x64，也可用 PowerShell 查看 `[System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture`。
