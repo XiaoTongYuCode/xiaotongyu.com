@@ -17,7 +17,7 @@
 在网站仓库执行以下命令，将示例版本换成实际发布版本。
 
 ```sh
-npm run pawshift:update -- 1.0.34 --same-signing-and-requirements
+npm run pawshift:update -- 1.0.35 --same-signing-and-requirements
 ```
 
 参数表示维护者已确认本次签名、公证、系统要求和安装方式与站内说明一致。目前为 macOS 13+、两款 Mac 包均通过公证、Windows 10/11 x64 包未签名。情况变化时同步修订 release.json、安装指南、页面说明、llms.txt 和脚本中的结构化数据。脚本通过匿名 HTTPS 读取 Release 并逐包核对 SHA-256。校验使用同一 Release 的摘要，发布者身份和签名由维护者另行验证。
