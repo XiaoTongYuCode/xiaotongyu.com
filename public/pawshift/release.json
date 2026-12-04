@@ -1,15 +1,15 @@
 {
   "name": "PawShift",
-  "version": "1.0.35",
+  "version": "1.0.36",
   "installationGuide": "/pawshift/install.md",
   "checksums": "/pawshift/downloads/SHA256SUMS.txt",
   "packages": [
     {
       "os": "macOS",
       "arch": "arm64",
-      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.35/PawShift-1.0.35-macOS-arm64.dmg",
-      "bytes": 91579807,
-      "sha256": "5b2d3be5fa4a34953976c8dd633d96f488c6cad7f26e032a46a72a3b20c83509",
+      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.36/PawShift-1.0.36-macOS-arm64.dmg",
+      "bytes": 91578270,
+      "sha256": "a0f697afad2332b68d7e68f0ced7a50197862b67a892fe7a08ec77e93feaff62",
       "minimumOSVersion": "13",
       "bundleId": "studio.pawshift.companion",
       "teamId": "2HLNAHGU24",
@@ -20,9 +20,9 @@
     {
       "os": "macOS",
       "arch": "x64",
-      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.35/PawShift-1.0.35-macOS-x64.dmg",
-      "bytes": 103615901,
-      "sha256": "f72a2d8b8169c7f1392d3e9d6abea0e15b9575b18ecad58ce328b048114076e4",
+      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.36/PawShift-1.0.36-macOS-x64.dmg",
+      "bytes": 103615389,
+      "sha256": "ec7b309ab22c8feda00c9bd0105bf314025592a224fb79b860e62bc8152c1e56",
       "minimumOSVersion": "13",
       "bundleId": "studio.pawshift.companion",
       "teamId": "2HLNAHGU24",
@@ -33,9 +33,9 @@
     {
       "os": "Windows",
       "arch": "x64",
-      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.35/PawShift-1.0.35-Windows-x64-setup.exe",
-      "bytes": 144259909,
-      "sha256": "305acb1eb591408fdd99f9e7b511dae0582a824af4d0bd84061e1fd16c319d48",
+      "url": "https://github.com/XiaoTongYuCode/PawShift/releases/download/v1.0.36/PawShift-1.0.36-Windows-x64-setup.exe",
+      "bytes": 144260012,
+      "sha256": "d8a49b5f22c3112dbf6ca960a124f209843267e39692a111c46e9f49454b8ee7",
       "supportedOSVersions": [
         "10",
         "11"
