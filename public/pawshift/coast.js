@@ -5,7 +5,7 @@ customElements.define(
   class extends HTMLElement {
     connectedCallback() {
       this.time = 0;
-      this.flights = skyTraffic();
+      this.drawGulls = createGulls();
       this.motion = matchMedia("(prefers-reduced-motion: reduce)");
       this.paused = this.motion.matches;
       this.control = this.parentElement.querySelector(".still");
@@ -116,7 +116,7 @@ customElements.define(
         .getBoundingClientRect();
       const bounds = this.getBoundingClientRect();
       this.animatePrint = drawCoast({
-        flights: this.flights,
+        drawGulls: this.drawGulls,
         clearY: controls.bottom - bounds.top,
         clearX: controls.right - bounds.left,
         w,
@@ -136,7 +136,7 @@ customElements.define(
 );
 
 function drawCoast({
-  flights,
+  drawGulls,
   clearX,
   clearY,
   w,
@@ -206,7 +206,7 @@ function drawCoast({
       pick(["#ffecc859", "#00628b41"]),
     );
   const sky = layer(0, 0, w, sea);
-  moves.push((t) => flights(sky, t, w, sea, mobile, clearX, clearY, noise));
+  moves.push((t) => drawGulls(sky, t, w, sea, mobile, clearX, clearY));
   const water = layer(0, sea, w, h - sea);
   const shores = [];
   // The foreground print masks the moving water and distant birds.
@@ -392,16 +392,9 @@ function drawCoast({
 }
 
 // Schedule in scene time so pausing, switching tabs and resizing preserve a pass.
-function skyTraffic() {
+function createGulls() {
   const random = (a, b) => a + Math.random() * (b - a);
   const clamp = (x) => Math.max(0, Math.min(1, x));
-  const flight = (start, first = false) => ({
-    start,
-    duration: random(17, 24),
-    dir: first || Math.random() < 0.5 ? 1 : -1,
-    altitude: random(-0.035, 0.035),
-    rise: random(0.11, 0.18),
-  });
   const flock = (start, first = false) => ({
     start,
     duration: first ? 29 : random(21, 32),
@@ -415,75 +408,13 @@ function skyTraffic() {
       beat: random(5, 8),
     })),
   });
-  let jet = flight(-4, true),
-    gulls = flock(-8, true);
-  const fuselage = new Path2D(
-    "M15 0 Q14 -2 10 -2 L4 -2 L-5 -12 L-8 -12 L-4 -2 L-10 -1.5 L-14 -5 L-16 -5 L-14 0 L-16 5 L-14 5 L-10 1.5 L-4 2 L-8 12 L-5 12 L4 2 L10 2 Q14 2 15 0Z",
-  );
+  let gulls = flock(-8, true);
   let dirty = false;
-  return (g, t, w, sea, mobile, clearX, clearY, noise) => {
-    if (t > jet.start + jet.duration * 1.4) jet = flight(t + random(25, 58));
+  return (g, t, w, sea, mobile, clearX, clearY) => {
     if (t > gulls.start + gulls.duration) gulls = flock(t + random(8, 23));
     if (dirty) g.clearRect(0, 0, w, sea + 1);
     dirty = false;
     const scale = Math.max(0.64, Math.min(1.22, w / 950));
-    const p = (t - jet.start) / jet.duration;
-    if (p >= 0) {
-      dirty = true;
-      const left = mobile ? -35 : Math.max(clearX + 36, w * 0.46),
-        right = w + 40;
-      const u = jet.dir > 0 ? p : 1 - p;
-      const low = mobile
-        ? Math.min(
-            sea * 0.88,
-            Math.max(clearY + 36, sea * (0.73 + jet.altitude)),
-          )
-        : sea * (0.64 + jet.altitude);
-      const rise = mobile
-        ? Math.max(12, Math.min(sea * jet.rise, low - clearY - 24))
-        : sea * 0.39;
-      const x = left + (right - left) * u,
-        y = low - rise * u;
-      const fade = (v) => (mobile ? 1 : clamp(v * 5));
-      const length = Math.hypot(right - left, rise);
-      g.save();
-      g.translate(x, y);
-      g.rotate(-Math.atan2(rise, right - left));
-      g.scale(jet.dir * scale, scale);
-      // Two narrow exhaust strokes spread into broken, translucent chalk.
-      const trail = Math.min(330, (length * 0.36) / scale);
-      for (let i = 0; i < 120; i++) {
-        const a = i / 120,
-          dist = 17 + a * trail;
-        const opacity =
-          fade(u - (jet.dir * dist * scale) / length) * (1 - a) ** 1.6;
-        const wind =
-          a *
-          a *
-          (8 * Math.sin(t * 0.45 + a * 5) + 5 * noise(t * 0.21 - a * 4));
-        for (const side of [-1, 1]) {
-          const y0 = side * (2.4 + a * 3) + wind;
-          g.globalAlpha = opacity * 0.68;
-          g.fillStyle = "#fff9e6";
-          g.fillRect(-dist, y0, trail / 120 + 0.45, 1 + a * 3);
-          g.globalAlpha = opacity * 0.25;
-          g.fillRect(
-            -dist,
-            y0 + (2 + a * 9) * noise(i * 0.43 + side * 31 + t * 0.55),
-            4 + a * 5,
-            1 + a * 5,
-          );
-        }
-      }
-      g.globalAlpha = fade(u) * 0.94;
-      g.fillStyle = "#47677b";
-      g.fill(fuselage);
-      g.fillStyle = "#fff6d9";
-      g.fillRect(-9, -1.5, 20, 1.6);
-      g.fillStyle = "#cf5937";
-      g.fillRect(-13, -1.6, 3, 3.2);
-      g.restore();
-    }
     const f = (t - gulls.start) / gulls.duration;
     if (f < 0) return;
     dirty = true;
