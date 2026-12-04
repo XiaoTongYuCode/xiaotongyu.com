@@ -1,10 +1,11 @@
 // Fixed seeds keep the print stable across resizes. Only small transparent
-// strips move. The expensive landscape and paper are printed once per size.
+// moving details are redrawn. The landscape and paper are printed once per size.
 customElements.define(
   "coast-view",
   class extends HTMLElement {
     connectedCallback() {
       this.time = 0;
+      this.flights = skyTraffic();
       this.motion = matchMedia("(prefers-reduced-motion: reduce)");
       this.paused = this.motion.matches;
       this.control = this.parentElement.querySelector(".still");
@@ -19,11 +20,19 @@ customElements.define(
       this.motion.addEventListener("change", this.preference);
       this.visibility = () => this.sync();
       document.addEventListener("visibilitychange", this.visibility);
+      this.inView = true;
+      this.viewport = new IntersectionObserver(([entry]) => {
+        this.inView = entry.isIntersecting;
+        this.sync();
+      });
+      this.viewport.observe(this);
       this.resize = new ResizeObserver(() => this.print());
       this.resize.observe(this);
+      this.resize.observe(this.parentElement.querySelector(".intro .get"));
       this.sync();
     }
     disconnectedCallback() {
+      this.viewport.disconnect();
       this.resize.disconnect();
       this.motion.removeEventListener("change", this.preference);
       document.removeEventListener("visibilitychange", this.visibility);
@@ -37,7 +46,7 @@ customElements.define(
         this.paused ? "M8 5l11 7-11 7z" : "M9 5v14M15 5v14",
       );
       cancelAnimationFrame(this.frame);
-      if (this.paused || document.hidden) return;
+      if (this.paused || document.hidden || !this.inView) return;
       let last = performance.now();
       const tick = (now) => {
         if (now - last >= 40) {
@@ -102,7 +111,14 @@ customElements.define(
         c.closePath();
         c.fill();
       };
+      const controls = this.parentElement
+        .querySelector(".intro .get")
+        .getBoundingClientRect();
+      const bounds = this.getBoundingClientRect();
       this.animatePrint = drawCoast({
+        flights: this.flights,
+        clearY: controls.bottom - bounds.top,
+        clearX: controls.right - bounds.left,
         w,
         h,
         mobile,
@@ -120,6 +136,9 @@ customElements.define(
 );
 
 function drawCoast({
+  flights,
+  clearX,
+  clearY,
   w,
   h,
   mobile,
@@ -131,8 +150,8 @@ function drawCoast({
   noise,
   rough,
 }) {
-  const c = layer(),
-    moves = [];
+  let c = layer();
+  const moves = [];
   const pick = (a) => a[Math.floor(rand() * a.length)];
   const rect = (g, x, y, a, b, col) => {
     g.fillStyle = col;
@@ -186,6 +205,19 @@ function drawCoast({
       between(0.25, 1.2),
       pick(["#ffecc859", "#00628b41"]),
     );
+  const sky = layer(0, 0, w, sea);
+  moves.push((t) => flights(sky, t, w, sea, mobile, clearX, clearY, noise));
+  const water = layer(0, sea, w, h - sea);
+  const shores = [];
+  // The foreground print masks the moving water and distant birds.
+  // Include the tallest roof even on a very wide, shallow window.
+  const headland = w * 0.27;
+  const landTop = Math.max(
+    0,
+    Math.floor(sea - Math.min(headland, h * 0.49) * 0.65 - headland * 0.21),
+  );
+  c = layer(0, landTop, w, h - landTop);
+  c.translate(0, -landTop);
   for (const side of [0, 1]) {
     c.save();
     c.translate(side ? w : 0, sea);
@@ -198,6 +230,14 @@ function drawCoast({
       c.scale(1, 0.61);
     }
     const shore = (q) => bottom * (1 - 0.65 * q + 0.053 * rough(q * 12));
+    // Project the same rocky outline into the water strip, including the
+    // shallower perspective on the left headland in the wide layout.
+    const matrix = c.getTransform();
+    const density = Math.abs(matrix.a);
+    shores.push((q) => [
+      (matrix.a * q * a + matrix.e) / density,
+      (matrix.d * shore(q) + matrix.f) / density + landTop - sea,
+    ]);
     const crest = (q) => -b * 0.65 + (b * 0.65 + bottom * 0.35) * q;
     for (let i = 0; i < 2200; i++) {
       const q = rand();
@@ -327,22 +367,13 @@ function drawCoast({
         0.8,
         "#fff7bb8c",
       );
-    drift(g, w * 0.035, 1.6, 0.13, x * 11);
+    const swell = Math.min(4, r * 0.065);
+    moves.push((t) => {
+      const phase = t * 1.53 + x * 11;
+      g.canvas.style.transform = `translate(${w * 0.035 * Math.sin(t * 0.13 + x * 11)}px, ${swell * Math.sin(phase)}px) rotate(${1.8 * Math.sin(phase - 0.6)}deg)`;
+    });
   }
-  const gleam = layer(0, sea, w, h - sea);
-  for (let i = 0; i < 350; i++)
-    oval(
-      gleam,
-      w * between(0.28, 0.77),
-      rand() * (h - sea),
-      between(1, 12),
-      0.65,
-      "#fffce0ba",
-    );
-  moves.push((t) => {
-    gleam.canvas.style.opacity = 0.55 + 0.26 * Math.sin(t * 1.3);
-    gleam.canvas.style.transform = `translateX(${9 * Math.sin(t * 0.47)}px)`;
-  });
+  moves.push(waves(water, w, h - sea, shores, between, noise, oval));
   const paper = layer(),
     tile = document.createElement("canvas");
   tile.width = tile.height = 384;
@@ -358,4 +389,227 @@ function drawCoast({
   tc.putImageData(pixels, 0, 0);
   rect(paper, 0, 0, w, h, paper.createPattern(tile, "repeat"));
   return (t) => moves.forEach((move) => move(t));
+}
+
+// Schedule in scene time so pausing, switching tabs and resizing preserve a pass.
+function skyTraffic() {
+  const random = (a, b) => a + Math.random() * (b - a);
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const flight = (start, first = false) => ({
+    start,
+    duration: random(17, 24),
+    dir: first || Math.random() < 0.5 ? 1 : -1,
+    altitude: random(-0.035, 0.035),
+    rise: random(0.11, 0.18),
+  });
+  const flock = (start, first = false) => ({
+    start,
+    duration: first ? 29 : random(21, 32),
+    dir: first || Math.random() < 0.5 ? -1 : 1,
+    altitude: random(-0.025, 0.025),
+    birds: Array.from({ length: Math.floor(random(4, 8)) }, (_, i) => ({
+      lag: i * 0.63 + random(-0.18, 0.18),
+      height: random(-1.1, 1.1) + i * 0.14,
+      size: random(0.58, 1.05),
+      phase: random(0, 6.28),
+      beat: random(5, 8),
+    })),
+  });
+  let jet = flight(-4, true),
+    gulls = flock(-8, true);
+  const fuselage = new Path2D(
+    "M15 0 Q14 -2 10 -2 L4 -2 L-5 -12 L-8 -12 L-4 -2 L-10 -1.5 L-14 -5 L-16 -5 L-14 0 L-16 5 L-14 5 L-10 1.5 L-4 2 L-8 12 L-5 12 L4 2 L10 2 Q14 2 15 0Z",
+  );
+  let dirty = false;
+  return (g, t, w, sea, mobile, clearX, clearY, noise) => {
+    if (t > jet.start + jet.duration * 1.4) jet = flight(t + random(25, 58));
+    if (t > gulls.start + gulls.duration) gulls = flock(t + random(8, 23));
+    if (dirty) g.clearRect(0, 0, w, sea + 1);
+    dirty = false;
+    const scale = Math.max(0.64, Math.min(1.22, w / 950));
+    const p = (t - jet.start) / jet.duration;
+    if (p >= 0) {
+      dirty = true;
+      const left = mobile ? -35 : Math.max(clearX + 36, w * 0.46),
+        right = w + 40;
+      const u = jet.dir > 0 ? p : 1 - p;
+      const low = mobile
+        ? Math.min(
+            sea * 0.88,
+            Math.max(clearY + 36, sea * (0.73 + jet.altitude)),
+          )
+        : sea * (0.64 + jet.altitude);
+      const rise = mobile
+        ? Math.max(12, Math.min(sea * jet.rise, low - clearY - 24))
+        : sea * 0.39;
+      const x = left + (right - left) * u,
+        y = low - rise * u;
+      const fade = (v) => (mobile ? 1 : clamp(v * 5));
+      const length = Math.hypot(right - left, rise);
+      g.save();
+      g.translate(x, y);
+      g.rotate(-Math.atan2(rise, right - left));
+      g.scale(jet.dir * scale, scale);
+      // Two narrow exhaust strokes spread into broken, translucent chalk.
+      const trail = Math.min(330, (length * 0.36) / scale);
+      for (let i = 0; i < 120; i++) {
+        const a = i / 120,
+          dist = 17 + a * trail;
+        const opacity =
+          fade(u - (jet.dir * dist * scale) / length) * (1 - a) ** 1.6;
+        const wind =
+          a *
+          a *
+          (8 * Math.sin(t * 0.45 + a * 5) + 5 * noise(t * 0.21 - a * 4));
+        for (const side of [-1, 1]) {
+          const y0 = side * (2.4 + a * 3) + wind;
+          g.globalAlpha = opacity * 0.68;
+          g.fillStyle = "#fff9e6";
+          g.fillRect(-dist, y0, trail / 120 + 0.45, 1 + a * 3);
+          g.globalAlpha = opacity * 0.25;
+          g.fillRect(
+            -dist,
+            y0 + (2 + a * 9) * noise(i * 0.43 + side * 31 + t * 0.55),
+            4 + a * 5,
+            1 + a * 5,
+          );
+        }
+      }
+      g.globalAlpha = fade(u) * 0.94;
+      g.fillStyle = "#47677b";
+      g.fill(fuselage);
+      g.fillStyle = "#fff6d9";
+      g.fillRect(-9, -1.5, 20, 1.6);
+      g.fillStyle = "#cf5937";
+      g.fillRect(-13, -1.6, 3, 3.2);
+      g.restore();
+    }
+    const f = (t - gulls.start) / gulls.duration;
+    if (f < 0) return;
+    dirty = true;
+    const span = 24 * scale;
+    const lead = -span * 2 + f * (w + span * 10);
+    for (const bird of gulls.birds) {
+      const phase = bird.phase + t * 0.8;
+      const dx = lead - span * bird.lag + 4 * Math.sin(phase);
+      const x = gulls.dir > 0 ? dx : w - dx;
+      const y =
+        (mobile
+          ? Math.max(sea * (0.86 + gulls.altitude), clearY + 66)
+          : sea * (0.84 + gulls.altitude - 0.22 * clamp((x / w - 0.48) * 4))) +
+        span * bird.height +
+        7 * Math.sin(phase * 0.65) +
+        sea * 0.028 * Math.sin(f * 7);
+      if (x < -span || x > w + span) continue;
+      // Let the flock recede where the desktop copy overlaps the horizon.
+      const visibility =
+        x > clearX + 50
+          ? 1
+          : clamp(Math.max((y - clearY - 8) / 32, (x - clearX - 10) / 40));
+      const flap =
+        Math.max(0, Math.sin(phase)) * Math.sin(t * bird.beat + bird.phase);
+      const tip = -0.21 + 0.48 * flap,
+        elbow = -0.21 + 0.19 * flap;
+      g.save();
+      g.translate(x, y);
+      g.rotate(0.13 * Math.sin(phase));
+      g.scale(span * bird.size, span * bird.size);
+      g.globalAlpha = visibility * (0.48 + 0.38 * bird.size);
+      g.fillStyle = "#335365";
+      g.beginPath();
+      g.moveTo(-0.54, tip);
+      g.quadraticCurveTo(-0.23, elbow - 0.08, 0, -0.055);
+      g.quadraticCurveTo(0.23, elbow - 0.08, 0.54, tip + 0.035);
+      g.quadraticCurveTo(0.24, elbow + 0.025, 0.04, 0.042);
+      g.quadraticCurveTo(0, 0.09, -0.04, 0.042);
+      g.quadraticCurveTo(-0.24, elbow + 0.025, -0.54, tip);
+      g.fill();
+      g.restore();
+    }
+  };
+}
+
+function waves(g, w, depth, shores, between, noise, oval) {
+  // Neighbouring strokes ride the same swell. Perspective compresses the
+  // distant ripples, while the sun catches isolated tips on the rising face.
+  const strokes = Array.from({ length: Math.round(w * 1.16) }, () => ({
+    x: between(0, w),
+    z: between(0.01, 1),
+    size: between(0.26, 1),
+    phase: between(0, 6.28),
+  }));
+  const foam = shores.flatMap((shore, side) =>
+    Array.from({ length: Math.ceil(w * 0.32) }, () => {
+      const q = between(0, 1),
+        [x, y] = shore(q);
+      return { x, y, q, side, offset: between(0, 1), size: between(0.25, 1) };
+    }),
+  );
+  const unit = Math.min(1.5, Math.max(0.75, depth / 230));
+  return (t) => {
+    g.clearRect(0, 0, w, depth + 1);
+    for (const r of strokes) {
+      const z = r.z,
+        phase = z * 39 + 1.7 * Math.sin(r.x * 0.009 + z * 9) - t * 1.45;
+      const swell =
+        Math.sin(phase) + 0.38 * Math.sin(phase * 1.6 + r.x * 0.021 + t * 0.36);
+      // Groups of highlights travel towards the viewer along a broken crest.
+      const crest = Math.max(0, Math.cos(phase)) ** 5;
+      const glint = Math.min(
+        1,
+        0.62 * crest + 0.82 * Math.max(0, Math.sin(r.phase + t * 2.15 + swell)),
+      );
+      const x =
+        r.x + (3 + 10 * z) * Math.cos(phase * 0.65 + r.phase + t * 0.24);
+      const y = z * depth + unit * (1 + 5 * z) * swell;
+      const width = (4 + 27 * z) * r.size * unit;
+      oval(
+        g,
+        x,
+        y,
+        width,
+        (0.5 + 1.7 * z) * unit,
+        swell > 0 ? "#00678530" : "#abf2dc44",
+        0.025 * Math.sin(phase),
+      );
+      if (glint < 0.12) continue;
+      g.globalAlpha = glint * (0.42 + 0.35 * r.size);
+      oval(
+        g,
+        x,
+        y - 1,
+        width * (0.15 + 0.55 * glint + 0.32 * crest),
+        (0.43 + 0.65 * z) * unit,
+        "#fff7cf",
+      );
+      if (glint > 0.72)
+        oval(
+          g,
+          x + width * 0.83,
+          y + 2 * unit,
+          width * 0.21,
+          0.55 * unit,
+          "#fffde4",
+        );
+      g.globalAlpha = 1;
+    }
+    for (const r of foam) {
+      const phase = t * 1.56 - r.q * 13 + r.side * 2;
+      const rush = 0.5 + 0.5 * Math.sin(phase + noise(r.q * 7 + t * 0.22));
+      const spread = (5 + 14 * rush) * unit;
+      const y = r.y + spread * r.offset + 2 * noise(r.q * 40 - t);
+      g.globalAlpha = (0.28 + 0.52 * rush) * (1 - 0.55 * r.offset);
+      oval(
+        g,
+        r.x,
+        y,
+        (2 + 8 * r.size) * unit,
+        (0.4 + r.size) * unit,
+        "#fff8db",
+      );
+      if (r.offset > 0.76)
+        oval(g, r.x, y + 3 * unit, 1.5 * r.size, 0.7, "#ffffff");
+    }
+    g.globalAlpha = 1;
+  };
 }
