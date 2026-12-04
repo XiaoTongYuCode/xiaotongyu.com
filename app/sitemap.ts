@@ -21,5 +21,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages },
     }));
   });
-  return [...pages, { url: `${SITE_URL}/pawshift` }];
+  const help = ["privacy", "support", "terms"].flatMap((name) => {
+    const base = `${SITE_URL}/pawshift/${name}`;
+    const languages = {
+      "zh-CN": `${base}.html`,
+      "en-US": `${base}-en.html`,
+      "x-default": `${base}.html`,
+    };
+    return [languages["zh-CN"], languages["en-US"]].map((url) => ({
+      url,
+      alternates: { languages },
+    }));
+  });
+  return [...pages, { url: `${SITE_URL}/pawshift` }, ...help];
 }

@@ -43,15 +43,27 @@ for (const [index, path] of paths.entries()) {
 
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-assert.deepEqual(new Set(urls), new Set([...paths, "/pawshift"].map((path) => `${canonicalOrigin}${path}`)));
-assert.equal(urls.length, 7);
+const helpPaths = ["privacy", "support", "terms"].flatMap(name =>
+  ["", "-en"].map(suffix => `/pawshift/${name}${suffix}.html`));
+for (const path of helpPaths) {
+  const response = await fetch(base + path);
+  assert.equal(response.status, 200, path);
+  const html = await response.text();
+  assert.ok(html.includes(`rel="canonical" href="${canonicalOrigin}${path}"`), path);
+  for (const locale of ["zh-CN", "en-US", "x-default"]) {
+    assert.ok(html.includes(`hreflang="${locale}"`), path);
+  }
+  assert.ok(html.includes("mailto:work@xiaotongyu.com"), path);
+}
+assert.deepEqual(new Set(urls), new Set([...paths, "/pawshift", ...helpPaths].map((path) => `${canonicalOrigin}${path}`)));
+assert.equal(urls.length, paths.length + 1 + helpPaths.length);
 const pawshift = await fetch(`${base}/pawshift`);
 assert.equal(pawshift.status, 200);
 const product = await pawshift.text();
 assert.ok(product.includes(`${canonicalOrigin}/pawshift`));
 assert.match(product, /<h1>PawShift<\/h1>/);
 assert.ok(product.includes("<coast-view"));
-assert.equal((sitemap.match(/hreflang="zh-CN"/g) ?? []).length, 6);
+assert.equal((sitemap.match(/hreflang="zh-CN"/g) ?? []).length, 6 + helpPaths.length);
 const robots = await (await fetch(`${base}/robots.txt`)).text();
 assert.match(robots, /Allow: \//);
 assert.ok(robots.includes(`${canonicalOrigin}/sitemap.xml`));
