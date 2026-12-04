@@ -4,7 +4,9 @@
 
 ## 发布应用
 
-在应用仓库构建并检查正式包，完成 Mac 签名、公证和安装测试。当前 push 工作流只生成临时测试产物。把三个正式安装包和同次构建的 SHA256SUMS.txt 一起发布到公开的 GitHub Release。标签采用 v 加版本号，文件名沿用以下格式。
+在已配置签名和公证的 Mac 上，从 PawShift 仓库运行 `npm run release -- X.Y.Z`。发布工具负责创建版本标签、等待构建、核验安装包并发布 GitHub Release，然后在本站 main 分支更新下载数据，等待部署并从官网复验。操作说明见 [发布指南](https://github.com/XiaoTongYuCode/PawShift/blob/main/docs/release.md)。
+
+官网试玩、作品页和介绍文案由编辑单独维护。同步会保留页面已有的结构化描述和功能列表，只更新版本与下载字段。
 
 - PawShift-VERSION-macOS-arm64.dmg
 - PawShift-VERSION-macOS-x64.dmg
@@ -12,12 +14,12 @@
 
 每行校验值采用 SHA-256、两个空格、文件名。保留旧版本文件，方便回滚。
 
-## 同步网站
+## 单独同步网站或恢复旧版
 
 在网站仓库执行以下命令，将示例版本换成实际发布版本。
 
 ```sh
-npm run pawshift:update -- 1.0.36 --same-signing-and-requirements
+npm run pawshift:update -- X.Y.Z --same-signing-and-requirements
 ```
 
 参数表示维护者已确认本次签名、公证、系统要求和安装方式与站内说明一致。目前为 macOS 13+、两款 Mac 包均通过公证、Windows 10/11 x64 包未签名。情况变化时同步修订 release.json、安装指南、页面说明、llms.txt 和脚本中的结构化数据。脚本通过匿名 HTTPS 读取 Release 并逐包核对 SHA-256。校验使用同一 Release 的摘要，发布者身份和签名由维护者另行验证。

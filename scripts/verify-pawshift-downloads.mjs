@@ -14,6 +14,7 @@ const manifestPath = html.match(
 )?.[1];
 assert.ok(manifestPath, "Release manifest link");
 const release = await (await read(manifestPath)).json();
+if (process.argv[3]) assert.equal(release.version, process.argv[3]);
 assert.ok(html.includes(release.installationGuide));
 const app = JSON.parse(
   html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1],

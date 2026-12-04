@@ -55,6 +55,10 @@ test("a failed last asset preserves the previous release, then two upgrades stay
       ],
       { cwd: dir, encoding: "utf8", env: { ...process.env, BAD: bad } },
     );
+  const index = join(site, "index.html");
+  await writeFile(index, (await readFile(index, "utf8")).replace(
+    '"featureList": [', '"featureList": ["Editorial fixture", ',
+  ));
   const before = await snapshot();
   assert.match(run("8.0.1", "yes").stderr, /Checksum mismatch/);
   assert.deepEqual(await snapshot(), before);
@@ -68,6 +72,7 @@ test("a failed last asset preserves the previous release, then two upgrades stay
       html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1],
     );
     assert.equal(schema.softwareVersion, v);
+    assert.equal(schema.featureList[0], "Editorial fixture");
     for (const pkg of release.packages) {
       assert.ok(pkg.url.includes("/download/v" + v + "/PawShift-" + v + "-"));
       assert.ok(

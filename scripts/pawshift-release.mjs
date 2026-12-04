@@ -112,39 +112,12 @@ if (version !== "--render") {
   }
 }
 
-const app = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "@id": page + "#app",
-  name: next.name,
-  url: page,
-  mainEntityOfPage: page,
-  description: html.match(/<meta\s+name="description"\s+content="([^"]+)"/)[1],
-  image: page + "/share.jpg",
-  softwareVersion: next.version,
-  author: {
-    "@type": "Person",
-    "@id": "https://www.xiaotongyu.com/#person",
-    name: "XiaoTongYu",
-    alternateName: "肖彤宇",
-    url: "https://www.xiaotongyu.com/zh/about",
-  },
-  license: "https://github.com/XiaoTongYuCode/PawShift/blob/main/LICENSE",
-  sameAs: "https://github.com/XiaoTongYuCode/PawShift",
-  applicationCategory: "EntertainmentApplication",
-  operatingSystem: [
-    "macOS 13 or later (Apple silicon, Intel)",
-    "Windows 10 or 11 (x64)",
-  ],
-  featureList: ["键鼠动作同步", "四只桌面猫咪", "照片自定义皮肤"],
-  softwareHelp: {
-    "@type": "CreativeWork",
-    url: new URL(next.installationGuide, page).href,
-  },
-  downloadUrl: next.packages.map((pkg) => new URL(pkg.url, page).href),
-};
-const tag = /<script type="application\/ld\+json">[^]*?<\/script>/;
-assert.ok(tag.test(html));
+// Keep the editor's copy, feature list and other metadata across releases.
+const tag = /<script type="application\/ld\+json">([^]*?)<\/script>/;
+const app = JSON.parse(html.match(tag)[1]);
+assert.equal(app["@type"], "SoftwareApplication");
+app.softwareVersion = next.version;
+app.downloadUrl = next.packages.map((pkg) => new URL(pkg.url, page).href);
 html = html.replace(
   tag,
   () =>
