@@ -46,6 +46,8 @@ customElements.define(
         this.paused ? "M8 5l11 7-11 7z" : "M9 5v14M15 5v14",
       );
       cancelAnimationFrame(this.frame);
+      if (this.parentElement.inert) return;
+      if (this.needsPrint) this.print();
       if (this.paused || document.hidden || !this.inView) return;
       let last = performance.now();
       const tick = (now) => {
@@ -59,6 +61,8 @@ customElements.define(
       this.frame = requestAnimationFrame(tick);
     }
     print() {
+      this.needsPrint = this.parentElement.inert;
+      if (this.needsPrint) return;
       const w = this.clientWidth,
         h = this.clientHeight;
       if (!w || !h) return;

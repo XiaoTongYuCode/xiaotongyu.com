@@ -86,7 +86,7 @@ function show(mode) {
   panel.replaceChildren();
   if (mode === "info") {
     title.textContent = "和小猫一起工作";
-    panel.innerHTML = `<h3>安装与连接</h3><p>Mac 上打开 DMG，把 PawShift 拖进「应用程序」。按首次启动提示开启「输入监控」，重新打开应用即可同步键鼠。Windows 上运行安装程序，按提示完成安装。</p><h3>让它坐在喜欢的位置</h3><p>拖动猫咪调整位置，双击打开工作台。你可以换猫、调整大小和敲击声，也可以用照片制作自己的猫。</p><h3>在这里试一试</h3><p>在网页上敲字，或轻触猫头。网页演示只响应当前页面内的操作。用左右按钮给猫咪换班，右下角可以暂停海景。</p><button data-download>选择下载版本 →</button>`;
+    panel.innerHTML = `<h3>安装与连接</h3><p>Mac 上打开 DMG，把 PawShift 拖进「应用程序」。按首次启动提示开启「输入监控」，重新打开应用即可同步键鼠。Windows 上运行安装程序，按提示完成安装。</p><h3>让它坐在喜欢的位置</h3><p>拖动猫咪调整位置，双击打开工作台。你可以换猫、调整大小和敲击声，也可以用照片制作自己的猫。</p><h3>在这里试一试</h3><p>移动鼠标带伙伴散步，拖动玩具让它推球。点下方的动作可以试试喝水和吃饭。碗空了点一下就能加满，长按可以挪动。停下来，看看它会自己做什么。切换到打字猫，可以敲字、摸头或给它换班。网页只响应当前页面内的操作。</p><button data-download>选择下载版本 →</button>`;
   } else {
     title.textContent = mode === "mac" ? "选择 Mac 芯片" : "选择你的电脑";
     if (mode === "mac") builds.windows.remove();
@@ -189,12 +189,18 @@ function setupAgentSlip() {
 }
 setupAgentSlip();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const pet = new PawScene(document.querySelector("[data-cat]"), {
-  cat: cats[0].id,
-  platform: "darwin",
-  lang: "zh",
-  reducedMotion: reduced.matches,
-});
+const main = document.querySelector("main");
+const typing = document.querySelector("#typing");
+const yard = document.querySelector("#yard");
+let pet;
+function createCat() {
+  pet = new PawScene(document.querySelector("[data-cat]"), {
+    cat: cats[0].id,
+    platform: "darwin",
+    lang: "zh",
+    reducedMotion: reduced.matches,
+  });
+}
 let demo = [];
 function cancelDemo() {
   demo.forEach(clearTimeout);
@@ -204,11 +210,31 @@ function key(code) {
   pet.input({ type: "key", code, held: true });
   setTimeout(() => pet.input({ type: "keyUp", code }), 95);
 }
-if (!reduced.matches)
-  demo = [..."PAWSHIFT"].map((c, i) =>
-    setTimeout(() => key("Key" + c), 420 + i * 185),
-  );
+function switchDemo(mode) {
+  if (main.dataset.mode === mode) return;
+  cancelDemo();
+  main.dataset.mode = mode;
+  for (const button of document.querySelectorAll("button[data-mode]")) {
+    button.setAttribute("aria-pressed", button.dataset.mode === mode);
+  }
+  const active = mode === "typing";
+  typing.inert = !active;
+  yard.inert = active;
+  const first = active && !pet;
+  if (first) createCat();
+  pet?.setVisible(active && !document.hidden);
+  typing.querySelector("coast-view").sync();
+  yard.dispatchEvent(new Event("modechange"));
+  if (first && !reduced.matches)
+    demo = [..."PAWSHIFT"].map((c, i) =>
+      setTimeout(() => key("Key" + c), 420 + i * 185),
+    );
+}
+for (const button of document.querySelectorAll("button[data-mode]")) {
+  button.onclick = () => switchDemo(button.dataset.mode);
+}
 reduced.addEventListener("change", () => {
+  if (!pet) return;
   cancelDemo();
   pet.conf.reducedMotion = reduced.matches;
   pet.wake();
@@ -244,11 +270,20 @@ document.addEventListener("click", (e) => {
     }
 
     p.change(c.id);
-    document.querySelector("output").textContent = c.zh + " · " + c.en;
+    typing.querySelector("output").textContent = c.zh + " · " + c.en;
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (dialog.open || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (
+    typing.inert ||
+    !pet ||
+    dialog.open ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.repeat
+  )
+    return;
   if (e.target === pet.canvas && ["Enter", "Space"].includes(e.code)) {
     e.preventDefault();
     cancelDemo();
@@ -262,7 +297,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 document.addEventListener("pointermove", (e) => {
-  if (!dialog.open && !pet.action)
+  if (!typing.inert && pet && !dialog.open && !pet.action)
     pet.input({
       type: "gaze",
       x: (2 * e.clientX) / innerWidth - 1,
@@ -270,6 +305,6 @@ document.addEventListener("pointermove", (e) => {
     });
 });
 document.addEventListener("visibilitychange", () =>
-  pet.setVisible(!document.hidden),
+  pet?.setVisible(!typing.inert && !document.hidden),
 );
 document.addEventListener("touchstart", () => {}, { passive: true });

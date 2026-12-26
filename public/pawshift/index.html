@@ -23,7 +23,7 @@
           margin: 32px auto;
         }
         dialog .close,
-        main button {
+        main button, main, .play-status {
           display: none !important;
         }
       </style></noscript
@@ -31,7 +31,7 @@
     <title>PawShift 桌面猫咪下载 · macOS 与 Windows 桌面宠物</title>
     <meta
       name="description"
-      content="PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线试摸四只猫咪，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。"
+      content="PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线体验鼠标伙伴和打字猫，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。"
     />
     <meta name="author" content="XiaoTongYu" />
     <meta name="robots" content="max-image-preview:large" />
@@ -45,7 +45,7 @@
     />
     <meta
       property="og:description"
-      content="PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线试摸四只猫咪，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。"
+      content="PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线体验鼠标伙伴和打字猫，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。"
     />
     <meta
       property="og:image"
@@ -66,7 +66,7 @@
   "name": "PawShift",
   "url": "https://www.xiaotongyu.com/pawshift",
   "mainEntityOfPage": "https://www.xiaotongyu.com/pawshift",
-  "description": "PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线试摸四只猫咪，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。",
+  "description": "PawShift 是一款跟着键盘和鼠标动作的桌面宠物。在线体验鼠标伙伴和打字猫，下载适合 Apple 芯片、Intel Mac 或 Windows x64 的安装包，查看安装步骤与 SHA-256 校验值。",
   "image": "https://www.xiaotongyu.com/pawshift/share.jpg",
   "softwareVersion": "1.1.5",
   "author": {
@@ -85,7 +85,8 @@
   ],
   "featureList": [
     "键鼠动作同步",
-    "四只桌面猫咪",
+    "九种鼠标伙伴和十八个互动动作",
+    "打字猫换班",
     "照片自定义皮肤"
   ],
   "softwareHelp": {
@@ -103,6 +104,8 @@
     <link rel="icon" href="/pawshift/art/icon.png" />
     <link rel="stylesheet" href="/font/handwriting.css" />
     <link rel="stylesheet" href="/pawshift/site.css" />
+    <link rel="stylesheet" href="/pawshift/play/play.css" />
+    <link rel="preload" href="/pawshift/play/play.wasm.gz" as="fetch" crossorigin />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -112,15 +115,53 @@
         </symbol>
       </defs>
     </svg>
-    <main class="coast">
-      <coast-view class="view" aria-hidden="true"></coast-view>
+    <main data-mode="cursor" aria-label="PawShift 在线试玩">
       <header>
-        <strong><img src="/pawshift/art/icon.png" alt="" />PawShift</strong
-        ><button data-info>使用指南</button
-        ><button data-download>
+        <strong><img src="/pawshift/art/icon.png" alt="" />PawShift</strong>
+        <div class="modes" role="group" aria-label="试玩模式">
+          <button data-mode="cursor" aria-pressed="true" aria-controls="yard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.7 4.6a.75.75 0 0 1 1-1l16 6.8a.75.75 0 0 1-.12 1.42l-6.65 1.87a.5.5 0 0 0-.35.35l-1.87 6.65a.75.75 0 0 1-1.42.12Z"/></svg>
+            鼠标伙伴
+          </button>
+          <button data-mode="typing" aria-pressed="false" aria-controls="typing">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M5.7 8.5h.1m4 0h.1m4 0h.1m4 0h.1M5.7 12h.1m4 0h.1m4 0h.1m4 0h.1M8.5 15.5h7"/></svg>
+            打字猫
+          </button>
+        </div>
+        <button data-info>使用指南</button>
+        <button data-download aria-haspopup="dialog">
           下载 <svg aria-hidden="true"><use href="#download" /></svg>
         </button>
       </header>
+      <section id="yard" aria-label="鼠标伙伴玩耍区">
+        <div class="play-floor">
+          <canvas class="field" aria-label="移动指针带伙伴散步，拖动玩具推球，长按移动碗，点空碗添水或添粮"></canvas>
+        </div>
+        <div class="yard-tools">
+          <div class="change-coat">
+            <button data-coat="-1" aria-label="上一个伙伴">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <output aria-live="polite">黑猫</output>
+            <button data-coat="1" aria-label="下一个伙伴">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <button class="pause-play" aria-label="暂停试玩"></button>
+        </div>
+        <div class="play-status" role="status">伙伴正在赶来…</div>
+        <div class="actions">
+          <button class="rail-prev" aria-label="向前滚动动作">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <div class="gesture-strip" role="group" aria-label="鼠标伙伴动作"></div>
+          <button class="rail-next" aria-label="向后滚动动作">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+      <section id="typing" class="coast" aria-label="打字猫试玩" inert>
+      <coast-view class="view" aria-hidden="true"></coast-view>
       <section class="intro">
         <h1>PawShift</h1>
         <h2>桌边有只猫 陪你敲键盘。</h2>
@@ -190,6 +231,7 @@
           ><button class="still" aria-label="暂停风景动画"></button>
         </div>
       </footer>
+      </section>
     </main>
     <section class="notes" aria-labelledby="about-pawshift">
       <div>
@@ -197,12 +239,12 @@
         <p>
           PawShift 是
           <a href="/zh/about">肖彤宇（XiaoTongYu）</a
-          >制作的桌面宠物。你敲键盘，猫咪就跟着拍爪。移动鼠标，它也会跟着看。桌面版的五只猫可以轮流上班，也可以用照片制作自己的猫咪皮肤。
+          >制作的桌面宠物。移动鼠标，伙伴会跟着走，停下来它会自己玩球、喝水或打个盹。切到打字猫，敲几个字，看看它怎么拍键盘。
         </p>
         <details>
           <summary>网页试玩和安装后有什么区别？</summary>
           <p>
-            网页里的猫只响应当前页面的操作。安装后，猫咪可以留在桌面上陪你工作。拖动它调整位置，双击打开工作台，就能换猫、调整大小和敲击声。
+            网页试玩只响应页面内的操作。安装后，打字猫可以留在桌面上陪你工作。macOS 14 及以上还支持鼠标伙伴，两种伙伴可以分别开启。双击打字猫或从菜单栏打开工作台，就能调整外观和大小。
           </p>
         </details>
         <details>
@@ -210,7 +252,7 @@
           <p>
             Mac 需要 macOS 13 或更高版本。在苹果菜单打开「关于本机」，看到 M
             系列芯片就选 Apple 芯片版，看到 Intel 就选 Intel 版。Windows 10 和
-            11 请选 x64 安装包。
+            11 请选 x64 安装包。macOS 13 和 Windows 版提供打字猫。
           </p>
         </details>
         <details>
@@ -276,7 +318,7 @@
         >
 
         <p>
-          支持 macOS 13
+          鼠标伙伴适用于 macOS 14 及以上版本。打字猫支持 macOS 13
           及以上版本。可在苹果菜单的「关于本机」查看芯片型号。Windows
           安装包未签名，请确认来源并核对校验值。
         </p>
@@ -296,5 +338,6 @@
     <script src="/pawshift/engine/scene.js"></script>
     <script src="/pawshift/site.js"></script>
     <script src="/pawshift/coast.js"></script>
+    <script type="module" src="/pawshift/play/yard.js"></script>
   </body>
 </html>
