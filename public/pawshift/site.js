@@ -110,7 +110,14 @@ function show(mode) {
   panel.replaceChildren();
   if (mode === "info") {
     title.textContent = "和小猫一起工作";
-    panel.innerHTML = `<h3>安装与连接</h3><p>Mac 上打开 DMG，把 PawShift 拖进「应用程序」。按首次启动提示开启「输入监控」，重新打开应用即可同步键鼠。Windows 上运行安装程序，按提示完成安装。</p><h3>让它坐在喜欢的位置</h3><p>拖动猫咪调整位置，双击打开工作台。你可以换猫、调整大小和敲击声，也可以用照片制作自己的猫。</p><h3>在这里试一试</h3><p>移动鼠标带伙伴散步，拖动玩具让它推球。点下方的动作可以试试喝水和吃饭。碗空了点一下就能加满，长按可以挪动。停下来，看看它会自己做什么。切换到打字猫，可以敲字、摸头或给它换班。网页只响应当前页面内的操作。</p><button data-download>选择下载版本 →</button>`;
+    panel.innerHTML = `
+      <h3>第一次打开</h3>
+      <p>Mac 上打开 DMG，将 PawShift 拖进「应用程序」再启动。macOS 14 及以上版本新装后会自动开启鼠标伙伴，打字猫默认关闭。把指针移出工作台，带伙伴在桌面上走走。</p>
+      <h3>让打字猫上班</h3>
+      <p>从菜单栏打开工作台，开启「打字猫」，再点「连接键鼠」。Mac 会提示你授权「输入监控」。两位伙伴可分别开关，升级会保留你的选择。macOS 13 和 Windows 仅提供打字猫。</p>
+      <h3>在这里试一试</h3>
+      <p>拖动玩具让伙伴推球，点空碗添水或加粮。停下来，看看它会自己做什么。切换到打字猫，可以敲字、摸头或给它换班。</p>
+      <button data-download>选择下载版本 →</button>`;
   } else {
     title.textContent = "下载 PawShift";
     packages.querySelector("details").open = false;
