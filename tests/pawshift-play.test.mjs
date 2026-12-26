@@ -125,3 +125,39 @@ test("quiet page and pointer exit trigger autonomous play, interrupted by fresh 
   calm.event(8, 0, 0);
   assert.equal(frames(calm, 5)[13], 0);
 });
+
+test("rapid pointer motion leaves room for a continuous run to the stopped pointer", async () => {
+  for (const hz of [30, 60, 120]) {
+    const app = await boot();
+    app.layout(1480, 800, 1, 0, 0);
+    app.event(0, 160, 350);
+    frames(app, 34);
+    const tick = () => app.frame(1 / hz);
+    app.event(0, 162, 350);
+    let x = tick()[2];
+    let runs = 0;
+    for (let i = 0; i < hz; i++) {
+      // Coalesced input can cover the entire playground within one frame.
+      if (i === 0) app.event(0, 1320, 350);
+      const f = tick();
+      if (f[1] === 2) runs++;
+      assert.ok(Math.abs(f[2] - x) <= 1400 / hz, "one-frame jump");
+      if (i === Math.floor(hz / 5)) {
+        assert.ok(f[2] > 300 && f[2] < 650, "visibly in pursuit");
+      }
+      x = f[2];
+    }
+    assert.ok(runs > hz / 2 && Math.abs(1320 - x) < 92);
+    let spin = false;
+    for (let i = 0; i < 2 * hz; i++) {
+      // Five fast reversals span the floor, outside the shake gesture range.
+      const u = Math.min(5, (i + 1) / (hz / 10));
+      app.event(0, 160 + 1160 * Math.abs((u % 2) - 1), 350);
+      const f = tick();
+      spin ||= f[1] === 11;
+      assert.ok(Math.abs(f[2] - x) <= 1400 / hz, "jump on reversal");
+      x = f[2];
+    }
+    assert.ok(!spin && Math.abs(x - 160) < 92);
+  }
+});
