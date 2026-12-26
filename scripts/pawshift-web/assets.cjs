@@ -17,6 +17,27 @@ const pets = skins.presets.map(({ id, zh }) => [
   skins.renderKey(id, [], {}),
 ]);
 async function exportArt() {
+  // Match the studio's portrait preference, including bust-style portraits.
+  const faces = skins.presets.map(({ id, skin }, i) => {
+    const suffix = skin.avatar === "head" ? "head" : "icon-" + skin.avatar;
+    return {
+      input: path.join(root, "ui/poses", id + "-" + suffix + ".png"),
+      left: 168 * i,
+      top: 0,
+    };
+  });
+  await sharp({
+    create: {
+      width: 168 * faces.length,
+      height: 168,
+      channels: 4,
+      background: "#0000",
+    },
+  })
+    .composite(faces)
+    .webp({ lossless: true })
+    .toFile(path.join(dest, "portraits.webp"));
+  if (motion === "--portraits") return;
   for (const [id, , key] of pets) {
     const images = JSON.parse(
       execFileSync(motion, ["--skin-icons", key.split(":")[0]], {

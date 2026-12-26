@@ -137,18 +137,7 @@
         <div class="play-floor">
           <canvas class="field" aria-label="移动指针带伙伴散步，拖动玩具推球，长按移动碗，点空碗添水或添粮"></canvas>
         </div>
-        <div class="yard-tools">
-          <div class="change-coat">
-            <button data-coat="-1" aria-label="上一个伙伴">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-            </button>
-            <output aria-live="polite">黑猫</output>
-            <button data-coat="1" aria-label="下一个伙伴">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-            </button>
-          </div>
-          <button class="pause-play" aria-label="暂停试玩"></button>
-        </div>
+        <div class="coat-picker" role="group" aria-label="选择鼠标伙伴"></div>
         <div class="play-status" role="status">伙伴正在赶来…</div>
         <div class="actions">
           <button class="rail-prev" aria-label="向前滚动动作">

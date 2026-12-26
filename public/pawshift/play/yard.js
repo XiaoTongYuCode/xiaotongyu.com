@@ -15,7 +15,7 @@ const handles = matchMedia("(any-pointer:coarse)").matches
     })
   : [];
 const status = yard.querySelector(".play-status");
-const pause = yard.querySelector(".pause-play");
+const picker = yard.querySelector(".coat-picker");
 const rail = yard.querySelector(".gesture-strip");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const dialog = document.getElementById("installers");
@@ -28,8 +28,7 @@ let width,
   previous,
   selection,
   held,
-  visible = false,
-  paused = false;
+  visible = false;
 let remaining = 0,
   quiet = 0,
   sleeping = false;
@@ -55,7 +54,6 @@ function setupStrip() {
     b.append(picture, label);
     b.onclick = () => {
       if (!core) return;
-      setPause(false);
       cancel();
       const stop = id === "load" && selection === b;
       core.event(10 + index, 0, 0);
@@ -87,6 +85,10 @@ function setupStrip() {
   next.onclick = () => scroll(1);
   rail.addEventListener("scroll", arrows, { passive: true });
   new ResizeObserver(arrows).observe(rail);
+  setupScrolling(rail);
+}
+
+function setupScrolling(rail) {
   rail.addEventListener(
     "wheel",
     (e) => {
@@ -98,7 +100,7 @@ function setupStrip() {
     { passive: false },
   );
   rail.addEventListener("keydown", (e) => {
-    const n = actions.length - 1,
+    const n = rail.children.length - 1,
       i = Array.from(rail.children).indexOf(e.target);
     const index = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n }[
       e.key
@@ -107,16 +109,28 @@ function setupStrip() {
     e.preventDefault();
     const target = rail.children[Math.max(0, Math.min(n, index))];
     target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      block: "nearest",
-      inline: "center",
+    rail.scrollTo({
+      left: target.offsetLeft + (target.offsetWidth - rail.clientWidth) / 2,
       behavior: reduced.matches ? "instant" : "smooth",
     });
   });
   // Keep native inertial scrolling on touch. A captured mouse scrub ends on
   // the strip itself, so releasing over a thumbnail cannot play it.
-  let drag;
+  let drag,
+    pulled = false;
+  rail.addEventListener(
+    "click",
+    (e) => {
+      if (pulled && e.detail) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        pulled = false;
+      }
+    },
+    true,
+  );
   rail.onpointerdown = (e) => {
+    pulled = false;
     if (
       e.pointerType === "mouse" &&
       e.button === 0 &&
@@ -129,6 +143,7 @@ function setupStrip() {
     const dx = e.clientX - drag.x;
     if (!rail.hasPointerCapture(e.pointerId)) {
       if (Math.abs(dx) < 5) return;
+      pulled = true;
       rail.setPointerCapture(e.pointerId);
       rail.classList.add("scrubbing");
     }
@@ -160,14 +175,61 @@ function resize() {
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   core.layout(width, height, scale, coat, +reduced.matches);
-  if (paused) draw(0.001);
 }
-function showCoat(i) {
-  coat = (pets.length + i) % pets.length;
-  const [id, name] = pets[coat];
-  rail.style.setProperty("--atlas", 'url("./' + id + '.webp")');
-  yard.querySelector("output").textContent = name;
-  resize();
+function setupPicker() {
+  function fades() {
+    picker.classList.toggle("fade-start", picker.scrollLeft > 1);
+    picker.classList.toggle(
+      "fade-end",
+      picker.scrollWidth - picker.clientWidth - picker.scrollLeft > 1,
+    );
+  }
+  function reveal(button, smooth) {
+    const left = button.offsetLeft - picker.scrollLeft;
+    const gap = button.offsetWidth * 0.6;
+    if (left < gap || left + button.offsetWidth > picker.clientWidth - gap) {
+      picker.scrollTo({
+        left: button.offsetLeft + (button.offsetWidth - picker.clientWidth) / 2,
+        behavior: smooth && !reduced.matches ? "smooth" : "instant",
+      });
+    }
+  }
+  function selectCoat(i) {
+    picker.children[coat].setAttribute("aria-pressed", "false");
+    const button = picker.children[i];
+    button.setAttribute("aria-pressed", "true");
+    reveal(button, true);
+    rail.style.setProperty("--atlas", 'url("./' + pets[i][0] + '.webp")');
+    if (coat !== i) {
+      coat = i;
+      resize();
+    }
+  }
+  picker.style.setProperty("--count", pets.length);
+  for (const [i, [id, name]] of pets.entries()) {
+    const b = document.createElement("button");
+    b.dataset.coat = id;
+    b.title = name;
+    b.setAttribute("aria-label", name);
+    b.setAttribute("aria-pressed", "false");
+    b.style.setProperty("--portrait", (100 * i) / (pets.length - 1) + "%");
+    b.onclick = () => {
+      b.focus({ preventScroll: true });
+      selectCoat(i);
+    };
+    b.onfocus = () => {
+      if (b.matches(":focus-visible")) reveal(b, true);
+    };
+    picker.append(b);
+  }
+  setupScrolling(picker);
+  picker.addEventListener("scroll", fades, { passive: true });
+  new ResizeObserver(() => {
+    reveal(picker.children[coat], false);
+    fades();
+  }).observe(picker);
+  selectCoat(coat);
+  fades();
 }
 function point(e, kind) {
   const box = canvas.getBoundingClientRect();
@@ -184,7 +246,7 @@ function cancel() {
   canvas.classList.remove("dragging");
 }
 function roam() {
-  if (held != null || !core || paused) return;
+  if (held != null || !core) return;
   if (quiet > 0 && !selection) {
     quiet = 0;
     core.event(7, 0, 0);
@@ -192,17 +254,11 @@ function roam() {
 }
 function setupField() {
   floor.onpointermove = (e) => {
-    if (
-      !core ||
-      paused ||
-      !e.isPrimary ||
-      (held != null && held !== e.pointerId)
-    )
-      return;
+    if (!core || !e.isPrimary || (held != null && held !== e.pointerId)) return;
     point(e, 0);
   };
   floor.onpointerdown = (e) => {
-    if (!core || paused || !e.isPrimary || held != null || e.button > 2) return;
+    if (!core || !e.isPrimary || held != null || e.button > 2) return;
     e.preventDefault();
     held = e.pointerId;
     floor.setPointerCapture(held);
@@ -222,7 +278,7 @@ function setupField() {
   floor.addEventListener(
     "wheel",
     (e) => {
-      if (!core || paused || e.ctrlKey) return;
+      if (!core || e.ctrlKey) return;
       core.event(6, e.deltaX, e.deltaY);
       select(null);
       quiet = 4;
@@ -278,14 +334,7 @@ function tick(now) {
   raf = requestAnimationFrame(tick);
 }
 function sync() {
-  if (
-    core &&
-    visible &&
-    !paused &&
-    !yard.inert &&
-    !document.hidden &&
-    !dialog.open
-  ) {
+  if (core && visible && !yard.inert && !document.hidden && !dialog.open) {
     if (!raf) raf = requestAnimationFrame(tick);
   } else {
     cancel();
@@ -293,16 +342,6 @@ function sync() {
     previous = raf = 0;
   }
 }
-function setPause(on) {
-  paused = on;
-  pause.setAttribute("aria-label", on ? "继续试玩" : "暂停试玩");
-  pause.innerHTML =
-    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
-    (on ? "M6 4l13 8-13 8z" : "M8 5v14M16 5v14") +
-    '"/></svg>';
-  sync();
-}
-
 async function load() {
   status.textContent = "伙伴正在赶来…";
   try {
@@ -333,11 +372,7 @@ async function load() {
 }
 setupStrip();
 setupField();
-showCoat(0);
-for (const b of yard.querySelectorAll("[data-coat]"))
-  b.onclick = () => showCoat(coat + Number(b.dataset.coat));
-pause.onclick = () => setPause(!paused);
-setPause(false);
+setupPicker();
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;

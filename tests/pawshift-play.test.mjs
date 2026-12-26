@@ -33,6 +33,8 @@ const play = (app, id) => {
 
 test("native gesture strip and skins stay in sync with the generated assets", async () => {
   const app = await boot();
+  const faces = await sharp(readFileSync(asset("portraits.webp"))).metadata();
+  assert.equal(faces.width, faces.height * catalog.pets.length);
   assert.equal(catalog.pets.length, 9);
   assert.equal(catalog.actions.length, 18);
   for (const [i, [id]] of catalog.pets.entries()) {

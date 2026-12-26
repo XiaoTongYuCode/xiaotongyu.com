@@ -34,7 +34,7 @@ npm run test:pawshift -- https://www.xiaotongyu.com/pawshift
 
 ## 更新网页试玩
 
-默认的鼠标伙伴直接运行 PawShift 的 Swift 动作、骨骼和物理逻辑。浏览器中的 Canvas 负责绘图，输入只来自玩耍区。打字猫保留在海岸场景中。切换模式、离开首屏、暂停或打开下载面板都会停止玩耍区的时钟。
+默认的鼠标伙伴直接运行 PawShift 的 Swift 动作、骨骼和物理逻辑。浏览器中的 Canvas 负责绘图，输入只来自玩耍区。打字猫保留在海岸场景中。切换模式、离开首屏或打开下载面板都会停止玩耍区的时钟。
 
 静态文件随网站发布。日常 Next.js 构建直接复用 `public/pawshift/play`。更新动作或皮肤时，使用 PawShift 源码和同一版本的 Mac 构建重新生成。当前来源为 [PawShift v1.1.6](https://github.com/XiaoTongYuCode/PawShift/tree/v1.1.6)。在网站仓库安装依赖，使用配套版本的 [Swift 工具链及 WebAssembly SDK](https://www.swift.org/documentation/articles/wasm-getting-started.html)（本次为 6.3.3）。将 SDK 变量指向包含 WASI.sdk 和 swift.xctoolchain 的目录。
 
@@ -45,4 +45,4 @@ python3 scripts/pawshift-web/build.py "$APP" "$APP/dist/PawShift-darwin-arm64/Pa
 node --test tests/pawshift-play.test.mjs tests/pawshift-release.test.mjs
 ```
 
-第二个参数传 `-` 可复用现有动作图集。脚本在临时目录适配原生渲染接口，生成压缩的 WebAssembly、动作清单和每种外观的 WebP 图集。同步保留应用许可文件。更新后用宽屏与触屏检查横向动作栏、移动水碗、自由活动、打字响应以及下载对话框。
+左上角的头像图集直接使用工作台内置的头像及其默认取景。单独更新时可运行 `node scripts/pawshift-web/assets.cjs "$APP" --portraits public/pawshift/play`。构建脚本的第二个参数传 `-` 可复用现有动作图集。脚本在临时目录适配原生渲染接口，生成压缩的 WebAssembly、动作清单和每种外观的 WebP 图集。同步保留应用许可文件。更新后用宽屏与触屏检查横向动作栏、移动水碗、自由活动、打字响应以及下载对话框。

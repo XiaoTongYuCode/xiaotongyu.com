@@ -140,25 +140,64 @@ main section[inert] {
 .field.dragging {
   cursor: grabbing;
 }
-.yard-tools {
+.coat-picker {
+  --size: clamp(50px, 4.65vw, 66px);
+  --gap: clamp(4px, 0.38vw, 7px);
+  --lead: 0px;
+  --end: 0px;
   position: absolute;
-  inset: clamp(14px, 2vw, 26px) clamp(14px, 2vw, 26px) auto;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.change-coat,
-.pause-play,
-.actions > button {
+  top: clamp(14px, 1.7vw, 25px);
+  left: clamp(14px, 1.7vw, 25px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 100px;
-  background: #fffdf6df;
-  box-shadow:
-    inset 0 0 0 1px #ffffffba,
-    0 2px 7px #69441412;
-  pointer-events: auto;
+  gap: var(--gap);
+  width: calc(3.85 * var(--size) + 3 * var(--gap));
+  max-width: calc(100% - 28px);
+  padding-block: 2px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--lead),
+    #000 calc(100% - var(--end)),
+    transparent
+  );
+}
+.coat-picker.fade-start {
+  --lead: calc(var(--size) * 0.76);
+}
+.coat-picker.fade-end {
+  --end: calc(var(--size) * 0.76);
+}
+.coat-picker::-webkit-scrollbar {
+  display: none;
+}
+.coat-picker button {
+  flex: 0 0 var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  transition:
+    box-shadow 0.16s,
+    background-color 0.16s;
+}
+.coat-picker button::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("./portraits.webp") var(--portrait) center /
+    calc(var(--count) * 100%) 100% no-repeat;
+  transition: transform 0.18s ease-out;
+}
+.coat-picker button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2.5px #2565e8;
+}
+.coat-picker.scrubbing,
+.coat-picker.scrubbing button {
+  cursor: grabbing;
 }
 #yard button {
   -webkit-tap-highlight-color: transparent;
@@ -167,29 +206,9 @@ main section[inert] {
   outline-color: #926527;
   outline-offset: -2px;
 }
-.change-coat button,
-.pause-play,
-.actions > button {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-content: center;
-  border-radius: 50%;
-}
-.change-coat output {
-  min-width: 3.2em;
-  text-align: center;
-  font-weight: 550;
-  font-size: 14px;
-}
-.change-coat svg,
 .actions > button svg {
   width: 18px;
   height: 18px;
-}
-#yard .pause-play svg {
-  width: 17px;
-  height: 17px;
 }
 .actions {
   width: 100%;
@@ -199,6 +218,9 @@ main section[inert] {
   padding: 0 clamp(14px, 1.8vw, 30px) clamp(12px, 2.2vh, 30px);
 }
 .actions > button {
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
   width: 34px;
   height: 34px;
   flex-shrink: 0;
@@ -321,8 +343,12 @@ main section[inert] {
     opacity: 0.32;
     transform: scale(1);
   }
-  .change-coat button:hover,
-  .pause-play:hover,
+  .coat-picker:not(.scrubbing) button:hover {
+    background: #ffffff8f;
+  }
+  .coat-picker:not(.scrubbing) button:hover::before {
+    transform: translateY(-1px) scale(1.025);
+  }
   .actions > button:hover {
     background: white;
   }
@@ -415,13 +441,9 @@ main section[inert] {
   .coast .intro .get {
     margin-top: 12px;
   }
-  .change-coat button,
-  .pause-play {
-    width: 36px;
-    height: 36px;
-  }
-  .change-coat output {
-    font-size: 13px;
+  .coat-picker {
+    --size: 46px;
+    --gap: 4px;
   }
   .gesture-strip {
     --edge: 19px;
