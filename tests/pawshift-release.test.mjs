@@ -68,6 +68,7 @@ test("a failed last asset preserves the previous release, then two upgrades stay
     const [manifest, html, guide, sums] = await snapshot();
     const release = JSON.parse(manifest);
     assert.equal(release.version, v);
+    assert.ok(html.includes(`<small class="release-version">v${v}</small>`));
     const schema = JSON.parse(
       html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1],
     );

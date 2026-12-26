@@ -16,13 +16,30 @@ const builds = Object.fromEntries(
 const panel = document.createElement("div");
 dialog.append(panel);
 
+const systemButtons = packages.querySelectorAll(".systems button");
+let defaultSystem = "mac-downloads";
+function selectSystem(id) {
+  for (const button of systemButtons) {
+    const section = document.getElementById(
+      button.getAttribute("aria-controls"),
+    );
+    const selected = section.id === id;
+    button.setAttribute("aria-pressed", String(selected));
+    section.hidden = !selected;
+  }
+}
+for (const button of systemButtons) {
+  button.addEventListener("click", () =>
+    selectSystem(button.getAttribute("aria-controls")),
+  );
+}
+
 function directLink(button, build) {
   const link = document.createElement("a");
   link.className = button.className;
   link.href = build.href;
   link.download = "";
-  link.title =
-    "下载 PawShift · " + build.querySelector("div").firstChild.textContent;
+  link.title = "下载 PawShift · " + build.querySelector("strong").textContent;
   link.setAttribute("aria-label", link.title);
   link.append(...button.childNodes);
   button.replaceWith(link);
@@ -41,6 +58,7 @@ async function matchDesktop() {
   const mac = /^Mac/i.test(platform);
   const windows = /^Win/i.test(platform);
   if (!mac && !windows) return;
+  if (windows) defaultSystem = "windows-downloads";
   const primary = document.querySelector(".primary");
   const macButton = document.querySelector("[data-mac]");
   if (mac) {
@@ -68,6 +86,11 @@ async function matchDesktop() {
           ? builds.intel
           : null;
     if (build) {
+      build.classList.add("recommended");
+      const hint = document.createElement("span");
+      hint.className = "device-match";
+      hint.textContent = "适合本机";
+      build.querySelector("strong").after(hint);
       directLink(primary, build);
       directLink(macButton, build);
     }
@@ -82,18 +105,20 @@ async function matchDesktop() {
 matchDesktop();
 
 function show(mode) {
-  packages.hidden = mode !== "all" && mode !== "mac";
+  packages.hidden = mode === "info";
+  dialog.querySelector(".release-version").hidden = packages.hidden;
   panel.replaceChildren();
   if (mode === "info") {
     title.textContent = "和小猫一起工作";
     panel.innerHTML = `<h3>安装与连接</h3><p>Mac 上打开 DMG，把 PawShift 拖进「应用程序」。按首次启动提示开启「输入监控」，重新打开应用即可同步键鼠。Windows 上运行安装程序，按提示完成安装。</p><h3>让它坐在喜欢的位置</h3><p>拖动猫咪调整位置，双击打开工作台。你可以换猫、调整大小和敲击声，也可以用照片制作自己的猫。</p><h3>在这里试一试</h3><p>移动鼠标带伙伴散步，拖动玩具让它推球。点下方的动作可以试试喝水和吃饭。碗空了点一下就能加满，长按可以挪动。停下来，看看它会自己做什么。切换到打字猫，可以敲字、摸头或给它换班。网页只响应当前页面内的操作。</p><button data-download>选择下载版本 →</button>`;
   } else {
-    title.textContent = mode === "mac" ? "选择 Mac 芯片" : "选择你的电脑";
-    if (mode === "mac") builds.windows.remove();
-    else builds.intel.after(builds.windows);
+    title.textContent = "下载 PawShift";
+    packages.querySelector("details").open = false;
+    selectSystem(mode === "mac" ? "mac-downloads" : defaultSystem);
   }
   if (!dialog.open) dialog.showModal();
   else dialog.querySelector(".close").focus();
+  dialog.scrollTop = 0;
 }
 function setupAgentSlip() {
   const trigger = document.querySelector("[data-agent]");

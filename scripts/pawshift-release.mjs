@@ -57,7 +57,8 @@ if (version !== "--render") {
   );
   const sums = checksums.split(/\r?\n/);
   next.version = version;
-  html = replace(html, "PAWSHIFT · " + old.version, "PAWSHIFT · " + version);
+  const versionLabel = (v) => `<small class="release-version">v${v}</small>`;
+  html = replace(html, versionLabel(old.version), versionLabel(version));
   guide = replace(
     guide,
     "# PawShift " + old.version + " ·",
