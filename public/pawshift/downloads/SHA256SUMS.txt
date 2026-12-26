@@ -1,3 +1,3 @@
-52f78221c069d83fbff4e16c8dff4e9534ae3d598bbb239c68c97933669b3354  PawShift-1.1.5-Windows-x64-setup.exe
-13546aa43cf929a9bf2b5391baec0e01fceccee75816900c26b55abf9fe17ed2  PawShift-1.1.5-macOS-arm64.dmg
-b2cc3e7d67774981fd9f58c3c84a58af05387d4cb8a2509923c70e1bb239f683  PawShift-1.1.5-macOS-x64.dmg
+2a6502cb16df127a67b856d2f30f08694a61ee252e1c717028f0ee43b8760a29  PawShift-1.1.8-Windows-x64-setup.exe
+522bf1253574fe4303d503ed47a41dd15f2fd0f44cead6c1a978f5ddf11a0e35  PawShift-1.1.8-macOS-arm64.dmg
+614fe432ecef6ac77d704b5bae14c5444148fff50255b2ab7d31057e584e200a  PawShift-1.1.8-macOS-x64.dmg
