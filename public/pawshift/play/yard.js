@@ -46,6 +46,8 @@ function setupStrip() {
   for (const [index, [id, label, ms]] of actions.entries()) {
     const b = document.createElement("button");
     b.dataset.gesture = id;
+    if (id === "gentle") b.title = "沿同一方向小幅来回晃动两下";
+    if (id === "hard") b.title = "带伙伴在 2 秒内朝同一方向转满三圈（1080°）";
     const picture = document.createElement("i");
     picture.style.setProperty(
       "--tile",
@@ -233,7 +235,7 @@ function setupPicker() {
 }
 function point(e, kind) {
   const box = canvas.getBoundingClientRect();
-  core.event(kind, e.clientX - box.left, e.clientY - box.top);
+  core.event(kind, e.clientX - box.left, e.clientY - box.top, e.timeStamp);
   if (selection?.dataset.gesture !== "load") select(null);
   quiet = 4;
 }

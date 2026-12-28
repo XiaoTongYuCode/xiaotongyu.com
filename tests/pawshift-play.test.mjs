@@ -85,6 +85,51 @@ test("all gestures play through the Swift rig, including four continuous naps", 
   assert.equal(poses.size, 4);
 });
 
+test("gentle wiggle and a sustained steering turn interrupt active clips", async () => {
+  for (const sign of [1, -1]) {
+    const app = await boot();
+    play(app, "scroll");
+    frames(app, 6);
+    for (const dx of [0, 18, -18, 18]) {
+      app.event(0, 450 + dx, 260 + dx);
+      assert.notEqual(frames(app, 2)[1], 12);
+    }
+    app.event(0, 450, 260);
+    assert.equal(frames(app, 1)[1], 12);
+    for (let i = 0; i <= 84; i++) {
+      const angle = (sign * i * Math.PI) / 8;
+      app.event(0, 450 + 185 * Math.cos(angle), 260 + 95 * Math.sin(angle));
+      app.frame(1 / 30);
+    }
+    assert.equal(frames(app, 1)[1], 11);
+  }
+});
+
+test("mouse circles without a body turn and slow steering do not trigger a spin", async () => {
+  for (const [radius, seconds] of [[2, 0.8], [185, 0.9], [185, 3.5], [185, 0]]) {
+    const app = await boot();
+    for (let i = 0; i <= 120; i++) {
+      const a = (i * Math.PI) / 60;
+      app.event(0, 450 + radius * Math.cos(a), 260 + radius * Math.sin(a), i * seconds * 1000 / 120);
+      if (seconds > 0) assert.notEqual(app.frame(seconds / 120)[1], 11);
+    }
+    const states = new Set();
+    frames(app, 24, states);
+    assert.ok(!states.has(11), String(radius));
+  }
+});
+
+test("broad back-and-forth swipes trigger neither shake, including dense input", async () => {
+  for (const width of [76, 108, 240, 420]) {
+    const app = await boot();
+    for (let i = 0; i <= 60; i++) {
+      const x = 450 + (width / 2) * Math.cos((i * Math.PI) / 10);
+      app.event(0, x, 260 + Math.sin(i) * 2, i * 10);
+      assert.ok(![11, 12].includes(app.frame(1 / 60)[1]), String(width));
+    }
+  }
+});
+
 test("long press moves a bowl, tap refills it, and reflow preserves its location", async () => {
   const app = await boot();
   play(app, "beg");

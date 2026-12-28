@@ -24,10 +24,12 @@ private let events: [Substring] = [
   "move", "left", "right", "both", "up", "cancel", "scroll", "roam",
 ]
 @_cdecl("event")
-public func event(_ kind: Int32, _ x: Double, _ y: Double) {
+public func event(_ kind: Int32, _ x: Double, _ y: Double, _ motionMS: Double) {
   let i = Int(kind)
   if events.indices.contains(i) {
-    playground.handle(events[i], [x, y])
+    // Animation steps are capped at 50 ms, but gestures use real elapsed time.
+    // A runtime without timestamps supplies NaN and uses the simulation clock.
+    playground.handle(events[i], [x, y], motionMS: motionMS.isFinite ? motionMS : nil)
   }
   // No pointer event is needed to start an outing after a quiet page load
   // or a thumbnail demo. Stage still guards naps and active interactions.
